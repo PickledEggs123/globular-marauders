@@ -3345,6 +3345,7 @@
                 if (!navMesh) return;
 
                 const navMeshGeometry = navMesh.geometry.clone();
+                navMeshGeometry.computeBoundsTree();
                 navMesh.updateWorldMatrix(true, false);
                 navMeshGeometry.applyMatrix4(navMesh.matrixWorld);
                 this.system.setNavMeshGeometry(navMeshGeometry);
@@ -5268,7 +5269,7 @@
                 }
                 this.buildingType = buildingTypes[Math.floor(Math.random() * buildingTypes.length)];
                 if (this.buildingType === "house") {
-                    const numNpcs = 1;
+                    const numNpcs = Math.floor(4 * Math.random()) + 1;
                     for (let i = 0; i < numNpcs; i++) {
                         this.el.setAttribute(`npc-spawner__${i}`, "");
                     }
@@ -6833,8 +6834,14 @@
             const id = "id" + Math.floor(Math.random() * Number.MAX_SAFE_INTEGER).toString(36);
             rootNpc.setAttribute("id", id);
             rootNpc.setAttribute("class", "walking-npc");
-            const destination2 = destinationEl.components['position'].data;
-            const pos = buildingEl.components['position'].data;
+
+            const nodesDestinationEl = Array.from(destinationEl.querySelectorAll(".building-hit-node"));
+            const nodesBuildingEl = Array.from(buildingEl.querySelectorAll(".building-hit-node"));
+            if (!nodesDestinationEl[0] || !nodesBuildingEl[0]) {
+                return;
+            }
+            const destination2 = nodesDestinationEl[0].object3D.position.clone();
+            const pos = nodesBuildingEl[0].object3D.position.clone();
             rootNpc.setAttribute("position", `${pos.x} ${pos.y} ${pos.z}`);
             rootNpc.setAttribute("rotation", "0 0 0");
             rootNpc.setAttribute("npc-agent", `building: #${buildingId}`);
@@ -6875,13 +6882,17 @@
 
         function updateWalkingNpc(npcId, destinationEl, startTime) {
             const rootNpc = document.querySelector(`#${npcId}`);
-            const destination2 = destinationEl.components['position'].data;
+            const nodesDestinationEl = Array.from(destinationEl.querySelectorAll(".building-hit-node"));
+            if (!nodesDestinationEl[0] || !rootNpc) {
+                return;
+            }
+            const destination2 = nodesDestinationEl[0].object3D.position.clone();
             rootNpc.setAttribute("networked-globe-nav-agent", {active: false});
 
             const start = new THREE.Vector3().copy(rootNpc.components['networked-globe-nav-agent'].data.destination);
             if (start.length() <= 0) {
                 start.copy(destination2);
-                rootNpc.components['position'].data = start.clone();
+                rootNpc.object3D.position.copy(start.clone());
             }
             rootNpc.setAttribute("networked-globe-nav-agent", {
                 active: true,
@@ -7466,7 +7477,7 @@
                 const rootHouse = document.createElement("a-entity");
                 rootHouse.setAttribute("class", "house");
                 rootHouse.setAttribute("position", `${point[0]} ${point[1]} ${point[2]}`);
-                // rootHouse.setAttribute("building", type.toString().toLowerCase());
+                rootHouse.setAttribute("building", type.toString().toLowerCase());
                 rootHouse.setAttribute("npc-faction", "native");
                 rootHouse.setAttribute("building-health", "");
                 rootHouse.setAttribute("building-death", "");
