@@ -11,6 +11,7 @@ ENV NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
 RUN echo "always-auth=true" > ~/.npmrc
 RUN echo "//npm.pkg.github.com/:_authToken=${_GITHUB_ACCESS_TOKEN}" >> ~/.npmrc
 RUN npm install
+RUN npm run prepare
 RUN npm run build
 RUN rm -f ~/.npmrc
 
