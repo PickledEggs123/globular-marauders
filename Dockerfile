@@ -1,29 +1,44 @@
-FROM node:24-alpine AS builder
-
+# --- Stage 1: Install dependencies ---
+FROM node:24-alpine AS deps
 WORKDIR /app
 
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+# --- Stage 2: Build Next.js ---
+FROM node:24-alpine AS builder
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG _GITHUB_ACCESS_TOKEN
-ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-ENV NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
-
-RUN echo "always-auth=true" > ~/.npmrc
-RUN echo "//npm.pkg.github.com/:_authToken=${_GITHUB_ACCESS_TOKEN}" >> ~/.npmrc
-RUN npm install
+# Disable Next.js telemetry during build
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
-RUN rm -f ~/.npmrc
 
-FROM node:24-alpine
-
+# --- Stage 3: Production Runner with Nginx ---
+FROM node:24-alpine AS runner
 WORKDIR /app
 
-RUN rm -rf ./*
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY --from=builder /app/build/standalone ./
+# Install Nginx and clean up apk cache
+RUN apk add --no-cache nginx
+
+# Copy built Next.js app, node_modules, and WebSocket server
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/build/static ./build/static
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+#COPY --from=builder /app/ws-server.js ./ws-server.js
 
-EXPOSE 3000
+# Copy Nginx config and startup script
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY start.sh ./start.sh
+RUN chmod +x ./start.sh
 
-ENTRYPOINT ["node", "server.js"]
+# Cloud Run defaults to port 8080
+EXPOSE 8080
+
+CMD ["./start.sh"]
