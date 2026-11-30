@@ -7,6 +7,11 @@ other as long they login with 5 minutes of each other and a maximum of 8 players
 
 The game is available as a live website at [https://playplanet.io](https://playplanet.io)
 
+Next.js forwards `/api`, `/socket`, and `/three` requests to `localhost:8080`,
+including WebSocket upgrades. These proxy routes take precedence over local Next.js routes.
+To test the proxy, start Next.js, ensure port 8080 is free, and run
+`node --test tests/proxy.test.cjs`. Set `NEXT_PORT` if Next.js is not listening on port 3000.
+
 # The game
 ![Near Homeworld](images/MainGame1.png)
 ![Near County Level World](images/MainGame2.png)
