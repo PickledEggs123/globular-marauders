@@ -2,8 +2,14 @@
 FROM node:24-alpine AS deps
 WORKDIR /app
 
+ARG _GITHUB_ACCESS_TOKEN
+
 COPY package.json package-lock.json* ./
+RUN echo "always-auth=true" > ~/.npmrc
+RUN echo "//npm.pkg.github.com/:_authToken=${_GITHUB_ACCESS_TOKEN}" >> ~/.npmrc
+RUN npm install
 RUN npm ci
+RUN rm -f ~/.npmrc
 
 # --- Stage 2: Build Next.js ---
 FROM node:24-alpine AS builder
@@ -14,6 +20,8 @@ COPY . .
 
 # Disable Next.js telemetry during build
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+ENV NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
 RUN npm run build
 
 # --- Stage 3: Production Runner with Nginx ---
