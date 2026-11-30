@@ -96,7 +96,7 @@ export async function UPGRADE(
         await pub.connect();
         await sub.connect();
     } catch (e) {
-        console.log(e);
+        console.error("connect to redis error", e);
         throw e;
     }
 
