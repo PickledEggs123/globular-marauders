@@ -41,7 +41,7 @@
     "ws": "^8.20.0"
   },
   "scripts": {
-    "start": "node ./build/standalone/server.js",
+    "start": "node ./server.js",
     "build": "next build",
     "dev": "next dev --turbopack",
     "prepare": "next-ws patch"
