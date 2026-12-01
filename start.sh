@@ -12,7 +12,7 @@ cleanup() {
 trap cleanup TERM INT
 
 # Start Next.js on internal port 3000
-PORT=3000 npm run start my_app.js > my_app_log.log 2> my_app_err.log &
+PORT=3000 npm run start > my_app_log.log 2> my_app_err.log &
 NEXT_PID=$!
 
 ## Start WebSocket server on internal port 3001
