@@ -29,6 +29,7 @@ FROM node:24-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV HOSTNAME=localhost
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Install Nginx and clean up apk cache
