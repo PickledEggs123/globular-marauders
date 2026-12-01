@@ -1,4 +1,5 @@
 import {PrismaClient} from '@prisma/client';
+import logger from '../../../../utils/logger';
 const prisma = new PrismaClient();
 
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
@@ -19,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
         previewUrl = availableRoom.planet.meshUrl;
         gameUrl = availableRoom.planet.meshesUrl;
     } catch (e) {
-        console.log(e);
+        logger.error(e);
         // @ts-ignore
         error = e.message;
     }

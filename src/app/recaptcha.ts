@@ -1,4 +1,5 @@
 import {RecaptchaEnterpriseServiceClient} from '@google-cloud/recaptcha-enterprise';
+import logger from '../utils/logger';
 
 /**
  * Create an assessment to analyze the risk of a UI action.
@@ -37,7 +38,7 @@ export async function createAssessment({
     // @ts-ignore
     if (!response.tokenProperties.valid) {
         // @ts-ignore
-        console.log(`The CreateAssessment call failed because the token was: ${response.tokenProperties.invalidReason}`);
+        logger.info(`The CreateAssessment call failed because the token was: ${response.tokenProperties.invalidReason}`);
         return null;
     }
 
@@ -49,16 +50,16 @@ export async function createAssessment({
         // For more information on interpreting the assessment, see:
         // https://cloud.google.com/recaptcha/docs/interpret-assessment
         // @ts-ignore
-        console.log(`The reCAPTCHA score is: ${response.riskAnalysis.score}`);
+        logger.info(`The reCAPTCHA score is: ${response.riskAnalysis.score}`);
         // @ts-ignore
         response.riskAnalysis.reasons.forEach((reason) => {
-            console.log(reason);
+            logger.info(reason);
         });
 
         // @ts-ignore
         return response.riskAnalysis.score;
     } else {
-        console.log("The action attribute in your reCAPTCHA tag does not match the action you are expecting to score");
+        logger.info("The action attribute in your reCAPTCHA tag does not match the action you are expecting to score");
         return null;
     }
 }

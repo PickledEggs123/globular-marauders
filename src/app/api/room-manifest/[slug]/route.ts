@@ -1,4 +1,5 @@
 import {PrismaClient} from '@prisma/client';
+import logger from '../../../../utils/logger';
 const prisma = new PrismaClient();
 
 const maxOccupantsInRoom = 8;
@@ -22,7 +23,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             status: 200,
         });
     } catch (e) {
-        console.log(e);
+        logger.error(e);
         return new Response(JSON.stringify({err: "an error has occurred"}), {
             status: 400,
         });

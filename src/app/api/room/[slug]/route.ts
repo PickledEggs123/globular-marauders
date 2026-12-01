@@ -1,5 +1,6 @@
 import {PrismaClient} from '@prisma/client';
 import {ServerIdSingleton} from "../../../../utils/serverId";
+import logger from '../../../../utils/logger';
 
 const prisma = new PrismaClient();
 
@@ -52,7 +53,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
                 throw new Error("No planet found!");
             }
 
-            console.log("Creating room on server", ServerIdSingleton.v4);
+            logger.info("Creating room on server", ServerIdSingleton.v4);
             availableRoom = await prisma.room.create({
                 data: {
                     creationDate: new Date().toISOString(),
@@ -99,7 +100,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
             status: 200,
         });
     } catch (e) {
-        console.log(e);
+        logger.error(e);
         return new Response(JSON.stringify({err: "an error has occurred"}), {
             status: 400,
         });

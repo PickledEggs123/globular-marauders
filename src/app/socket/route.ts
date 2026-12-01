@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { createClient } from "redis";
 import {PrismaClient} from '@prisma/client';
 import {ServerIdSingleton} from "../../utils/serverId";
+import logger from "../../utils/logger";
 
 
 
@@ -23,7 +24,7 @@ class AsyncEventEmitter extends EventEmitter {
                 try {
                     await listener(...args);
                 } catch (err) {
-                    console.error(`Error in listener for event "${event}":`, err);
+                    logger.error(`Error in listener for event "${event}":`, err);
                 }
             })
         );
@@ -68,7 +69,7 @@ export async function UPGRADE(
     client: any,
     server: any,
 ) {
-    console.log("WS Getting Headers");
+    logger.info("WS Getting Headers");
     await headers();
 
 
@@ -78,7 +79,7 @@ export async function UPGRADE(
 
 
     // connect to Redis
-    console.log("WS connect to Redis");
+    logger.info("WS connect to Redis");
     let pub: any, sub: any;
     try {
         pub = createClient({
@@ -96,7 +97,7 @@ export async function UPGRADE(
         await pub.connect();
         await sub.connect();
     } catch (e) {
-        console.error("connect to redis error", e);
+        logger.error("connect to redis error", e);
         throw e;
     }
 
@@ -104,7 +105,7 @@ export async function UPGRADE(
     const socket = client;
     const io = server;
     socket.id = randomBytes();
-    console.log("user connected", socket.id);
+    logger.info("user connected", socket.id);
 
     // current room of the client
     let curRoom: any = null;
@@ -148,7 +149,7 @@ export async function UPGRADE(
 
         // assign better id only on direct WebSocket connections
         if (forwardToRedis) {
-            console.log("RENAMING SOCKET from", socket.id, "to", clientId);
+            logger.info("RENAMING SOCKET from", socket.id, "to", clientId);
             socket.id = clientId;
         }
         curRoom = room;
@@ -173,7 +174,7 @@ export async function UPGRADE(
         if (roomFromSQL.serverId !== ServerIdSingleton.v4) {
             // wrong server, publish to network
             if (forwardToRedis) {
-                console.log("Forwarding joinRoom to Redis Network");
+                logger.info("Forwarding joinRoom to Redis Network");
                 await sub.subscribe(`msg:${clientId}`, messageHandler(false));
                 await pub.publish(`svr:${roomFromSQL.serverId}`, JSON.stringify({
                     from,
@@ -183,7 +184,7 @@ export async function UPGRADE(
                     msgType: MessageType.SEND,
                 }));
             }
-            console.log("FORWARD TO MAIN", from, roomFromSQL.serverId, type);
+            logger.info("FORWARD TO MAIN", from, roomFromSQL.serverId, type);
             return;
         } else {
             // match host server, is primary shard
@@ -192,7 +193,7 @@ export async function UPGRADE(
                 await sub.subscribe(`msg:${clientId}`, messageHandler(false));
             }
         }
-        console.log("RECEIVED ON MAIN", from, to, type);
+        logger.info("RECEIVED ON MAIN", from, to, type);
 
 
         // create room
@@ -248,7 +249,7 @@ export async function UPGRADE(
 
         // detect if client is host
         let sendIsHost = roomInfo.host === clientId;
-        console.log(`${clientId} joined room ${curRoom}`);
+        logger.info(`${clientId} joined room ${curRoom}`);
 
         // send join success
         await eventEmitterOut.emitAsync(MessageType.SEND, {
@@ -298,7 +299,7 @@ export async function UPGRADE(
                 return;
             }
             if (type === "occupantsChanged") {
-                console.log("occupantsChanged", data);
+                logger.info("occupantsChanged", data);
             }
             // @ts-ignore
             client.send(JSON.stringify({
@@ -424,7 +425,7 @@ export async function UPGRADE(
         }
         if (roomFromSQL.serverId !== ServerIdSingleton.v4) {
             // wrong server, publish to network
-                console.log("Forwarding disconnect to Redis Network");
+                logger.info("Forwarding disconnect to Redis Network");
                 await sub.unsubscribe(`msg:${clientId}`);
                 await pub.publish(`svr:${roomFromSQL.serverId}`, JSON.stringify({
                     from: "server",
@@ -438,10 +439,10 @@ export async function UPGRADE(
         }
 
         // handle disconnect
-        console.log("disconnected: ", clientId, curRoom);
+        logger.info("disconnected: ", clientId, curRoom);
         const roomInfo = rooms.get(curRoom);
         if (roomInfo) {
-            console.log("user disconnected", clientId);
+            logger.info("user disconnected", clientId);
 
             delete roomInfo.occupants[clientId];
             roomInfo.occupantsCount--;
@@ -457,12 +458,12 @@ export async function UPGRADE(
             // update host
             let sendIsHost = false;
             if (roomInfo.host === clientId) {
-                console.log(`${clientId} disconnected from ${curRoom} as host`);
+                logger.info(`${clientId} disconnected from ${curRoom} as host`);
                 roomInfo.host = null;
 
                 roomInfo.host = Array.from(Object.keys(roomInfo.occupants))[0] || null;
                 if (roomInfo.host) {
-                    console.log(`${roomInfo.host} was promoted to ${curRoom} host`);
+                    logger.info(`${roomInfo.host} was promoted to ${curRoom} host`);
                     sendIsHost = true;
                 }
             }
@@ -479,7 +480,7 @@ export async function UPGRADE(
 
             // delete room
             if (roomInfo.occupantsCount === 0) {
-                console.log("everybody left room: " + curRoom);
+                logger.info("everybody left room: " + curRoom);
                 rooms.delete(curRoom);
             }
         }
