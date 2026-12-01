@@ -8,8 +8,9 @@ const output = winston.createLogger({
         winston.format.printf(({timestamp, level, message}) => `${timestamp} ${level}: ${message}`),
     ),
     transports: [
-        new winston.transports.Console({stderrLevels: ['error']}),
-        new winston.transports.File({filename: process.env.LOG_FILE || 'app.log'}),
+        new winston.transports.File({ filename: 'error.log', level: 'error' }),
+        new winston.transports.File({ filename: 'combined.log' }),
+        new winston.transports.Console({ format: winston.format.simple() })
     ],
 });
 

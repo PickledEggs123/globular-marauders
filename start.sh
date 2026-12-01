@@ -12,8 +12,9 @@ cleanup() {
 trap cleanup TERM INT
 
 # Start Next.js on internal port 3000
-PORT=3000 npm run start &
+PORT=3000 node server.js &
 NEXT_PID=$!
+echo "$NEXT_PID NEXT.JS PID"
 
 ## Start WebSocket server on internal port 3001
 #PORT=3001 node ws-server.js &
@@ -22,6 +23,7 @@ NEXT_PID=$!
 # Start Nginx in the foreground on port 8080
 nginx -g "daemon off;" &
 NGINX_PID=$!
+echo "$NGINX_PID NGINX PID"
 
 # Wait for any process to exit; if one crashes, exit container so Cloud Run restarts it
 wait -n

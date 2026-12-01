@@ -17,6 +17,8 @@ next-env.d.ts
 # misc
 .DS_Store
 /app.log
+/error.log
+/combined.log
 .env.local
 .env.development.local
 .env.test.local
