@@ -12,6 +12,10 @@ including WebSocket upgrades. These proxy routes take precedence over local Next
 To test the proxy, start Next.js, ensure port 8080 is free, and run
 `node --test tests/proxy.test.cjs`. Set `NEXT_PORT` if Next.js is not listening on port 3000.
 
+Server logs are written to the console and appended to `app.log` in the working directory.
+Set `LOG_FILE` to change the file path; its directory must be writable. Container-local
+logs are ephemeral unless the path is backed by persistent storage.
+
 # The game
 ![Near Homeworld](images/MainGame1.png)
 ![Near County Level World](images/MainGame2.png)

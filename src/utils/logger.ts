@@ -7,7 +7,10 @@ const output = winston.createLogger({
         winston.format.timestamp(),
         winston.format.printf(({timestamp, level, message}) => `${timestamp} ${level}: ${message}`),
     ),
-    transports: [new winston.transports.Console({stderrLevels: ['error']})],
+    transports: [
+        new winston.transports.Console({stderrLevels: ['error']}),
+        new winston.transports.File({filename: process.env.LOG_FILE || 'app.log'}),
+    ],
 });
 
 const logger = {
