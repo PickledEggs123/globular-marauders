@@ -22,7 +22,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
 ENV NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
 RUN npx prisma generate
-RUN npx next-ws patch
+RUN npx yes | npx next-ws patch
 RUN npx next-ws verify
 RUN npm run build
 
