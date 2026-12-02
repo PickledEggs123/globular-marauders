@@ -8,6 +8,7 @@ COPY package.json package-lock.json* ./
 RUN echo "always-auth=true" > ~/.npmrc
 RUN echo "//npm.pkg.github.com/:_authToken=${_GITHUB_ACCESS_TOKEN}" >> ~/.npmrc
 RUN npm ci
+RUN npm run prepare
 RUN rm -f ~/.npmrc
 
 # --- Stage 2: Build Next.js ---
@@ -22,7 +23,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
 ENV NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
 RUN npx prisma generate
-RUN npx next-ws patch
 RUN npm run build
 
 # --- Stage 3: Production Runner with Nginx ---
