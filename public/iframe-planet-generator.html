@@ -225,7 +225,7 @@
         AFRAME.registerComponent("orthographic-camera", {
             schema: {},
             init: function () {
-                this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 100);
+                this.camera = new THREE.OrthographicCamera(10, -10, -10, 10, 0.1, 100);
                 this.el.sceneEl.object3D.add(this.camera);
             },
             remove: function () {
@@ -234,8 +234,10 @@
             },
             tick: function (t, dt) {
                 const camera = this.camera;
+                const sceneEl = this.el.sceneEl;
+                const sceneCamera = sceneEl.camera;
                 camera.position.copy(this.el.object3D.getWorldPosition(new THREE.Vector3()).normalize().multiplyScalar(150));
-                camera.up = new THREE.Vector3(0, 0, -1).applyQuaternion(this.el.object3D.getWorldQuaternion(new THREE.Quaternion()));
+                camera.up = new THREE.Vector3(0, 0, -1).applyQuaternion(sceneCamera.getWorldQuaternion(new THREE.Quaternion()));
                 camera.lookAt(0, 0, 0);
             },
             getCamera: function () {
@@ -346,7 +348,31 @@
                     return;
                 }
 
-                center = ratioCenter.clone().negate().applyMatrix4(this.el.object3D.matrixWorld);
+                const matrixGood = new THREE.Matrix4();
+                // decompose wizard
+                const translate1 = new THREE.Vector3();
+                const rotate1 = new THREE.Quaternion();
+                const scale1 = new THREE.Vector3();
+                this.el.object3D.matrixWorld.decompose(translate1, rotate1, scale1);
+
+                // decompose camera
+                const camera = this.el.components['orthographic-camera'].camera;
+                const translate2 = new THREE.Vector3();
+                const rotate2 = new THREE.Quaternion();
+                const scale2 = new THREE.Vector3();
+                const vRight = new THREE.Vector3();
+                const vUp = new THREE.Vector3();
+                const vForward = new THREE.Vector3();
+                camera.matrixWorld.extractBasis(vRight, vUp, vForward);
+                const vTranslate = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+                const matrixFix = new THREE.Matrix4().makeBasis(vRight, vForward, vUp);
+                matrixFix.setPosition(vTranslate);
+                matrixFix.decompose(translate2, rotate2, scale2);
+
+                // combine data
+                matrixGood.compose(translate1, rotate2, scale1);
+
+                center = ratioCenter.clone().negate().applyMatrix4(matrixGood);
                 const raycaster = new THREE.Raycaster(center.clone().normalize().multiplyScalar(PLANET_SIZE * 1.3), center.clone().negate());
                 const intersections = raycaster.intersectObjects([
                     this.el.sceneEl.systems['globe-nav'].getNavMesh(),
@@ -373,7 +399,7 @@
                         this.m = new THREE.Mesh(this.b, this.material);
                         this.m.scale.copy(ratioDimension.clone().multiplyScalar(2));
                         this.m.position.copy(center.clone());
-                        this.m.quaternion.copy(this.el.object3D.getWorldQuaternion(new THREE.Quaternion()));
+                        this.m.quaternion.copy(rotate2);
                         this.el.sceneEl.object3D.add(this.m);
                     }
                 }
@@ -383,15 +409,16 @@
                     scene.attach(this.fireball.object3D);
                     this.fireball.object3D.position.copy(center.clone().add(center.clone().normalize()));
                     this.fireball.object3D.up = center.clone().normalize();
-                    this.fireball.object3D.quaternion.copy(this.el.object3D.getWorldQuaternion(new THREE.Quaternion()));
+                    this.fireball.object3D.quaternion.copy(rotate2);
                     this.fireball.object3D.scale.copy(new THREE.Vector3(0.2, 0.2, 0.2));
                     this.el.object3D.attach(this.fireball.object3D);
+                    console.log(this.fireball.object3D);
                 }
 
                 const obb = new OBB();
                 obb.center.copy(center);
                 obb.halfSize.copy(ratioDimension);
-                obb.rotation.setFromMatrix4(this.el.object3D.matrixWorld);
+                obb.rotation.setFromMatrix4(matrixGood);
 
                 const radius = 20;
                 const position = center;
