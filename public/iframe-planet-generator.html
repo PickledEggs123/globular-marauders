@@ -7192,7 +7192,7 @@
                 }
 
                 if (!this.begin && !this.active) {
-                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox.max.z), -100);
+                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox[this.reverse ? 'min' : 'max'].z), this.reverse ? 100 : -100);
                     this.startTime = t / 1000;
                     this.endTime = (t / 1000) + this.maxHeight;
                     this.begin = true;
