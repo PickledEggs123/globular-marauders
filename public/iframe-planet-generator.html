@@ -2473,9 +2473,12 @@
                 }
                 const boxSelector = `${dataItem}${otherClassName}`;
                 const boxPosSelector = `${dataItem}${otherClassName}-position`;
-                this.box = Array.from(document.querySelectorAll(boxSelector)).map(el => el.object3D);
-                this.boxPos = Array.from(document.querySelectorAll(boxPosSelector)).map(el => el.object3D);
-                this.dataPostfix = dataPostfix;
+                const bs2 = boxSelector.replace("..", ".");
+                const bps2 = boxPosSelector.replace("..", ".");
+                const dp = dataPostfix.split("..", ".");
+                this.box = Array.from(document.querySelectorAll(bs2)).map(el => el.object3D);
+                this.boxPos = Array.from(document.querySelectorAll(bps2)).map(el => el.object3D);
+                this.dataPostfix = dp;
             },
             tick: function (t, dt) {
                 if (!this.data.enabled) {
@@ -4860,6 +4863,7 @@
                             particle.setAttribute('class', 'tree');
                             particle.setAttribute('position', `${point.x} ${point.y} ${point.z}`);
                             const model = document.createElement('a-entity');
+                            model.setAttribute("class", "data");
                             model.setAttribute('rotation', '90 0 0');
                             model.setAttribute('instanced-mesh-member', 'mesh: #tree-mesh; memberMesh: true;');
                             model.setAttribute('hide-from-camera', '');
@@ -4872,17 +4876,21 @@
                             particle.components.position.update({x: 0, y: 0, z: 0});
                             particle.object3D.updateMatrix();
                             this.system.registerTree(this.el, particle);
+                            particle.setAttribute("rise-out-of-ground", {
+                                position: point.clone(),
+                                tree: true,
+                            });
                             particles.push(particle);
                         }
                         this.el.object3D.parent.matrixWorldAutoUpdate = true;
                         this.el.object3D.matrixWorldAutoUpdate = true;
                         this.el.object3D.updateWorldMatrix(false, true);
                         for (const particle of particles) {
-                            particle.object3D.matrixAutoUpdate = false;
-                            particle.object3D.matrixWorldAutoUpdate = false;
+                            particle.object3D.matrixAutoUpdate = true;
+                            particle.object3D.matrixWorldAutoUpdate = true;
                         }
-                        this.el.object3D.matrixWorldAutoUpdate = false;
-                        this.el.object3D.parent.matrixWorldAutoUpdate = false;
+                        this.el.object3D.matrixWorldAutoUpdate = true;
+                        this.el.object3D.parent.matrixWorldAutoUpdate = true;
                     };
                     const treeMesh = document.querySelector("#tree-mesh");
                     if (treeMesh.getObject3D("mesh")) {
@@ -7152,7 +7160,11 @@
                 stay: {
                     type: "boolean",
                     default: false,
-                }
+                },
+                tree: {
+                    type: "boolean",
+                    default: false,
+                },
             },
             init: function () {
                 this.done = false;
@@ -7192,21 +7204,25 @@
                 }
 
                 if (!this.begin && !this.active) {
-                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox[this.reverse ? 'min' : 'max'].z), this.reverse ? 100 : -100);
-                    this.startTime = t / 1000;
-                    this.endTime = (t / 1000) + this.maxHeight;
+                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox[this.reverse ? 'min' : 'max'][this.data.tree ? 'y' : 'z']), this.reverse ? 100 : -100);
+                    this.startTime = (t / 1000) + (this.data.tree ? 10 : 0);
+                    this.endTime = (t / 1000) + (this.data.tree ? 10 : 0) + this.maxHeight;
                     this.begin = true;
                     this.active = true;
 
                     if (!this.data.stay) {
                         if (this.reverse && !this.skipNavMeshDeletion) {
-                            this.el.setAttribute("block-nav-mesh", {
-                                enabled: false,
-                                destroyed: true,
-                            });
+                            if (!this.data.tree) {
+                                this.el.setAttribute("block-nav-mesh", {
+                                    enabled: false,
+                                    destroyed: true,
+                                });
+                            }
                         }
                         if (this.reverse && this.skipNavMeshDeletion) {
-                            this.el.setAttribute("despawn", "");
+                            if (!this.data.tree) {
+                                this.el.setAttribute("despawn", "");
+                            }
                         }
                     }
                 }
@@ -7250,10 +7266,12 @@
 
                 if (this.begin && !this.active) {
                     if (!this.reverse && !this.data.stay) {
-                        this.el.setAttribute("block-nav-mesh", {
-                            enabled: true,
-                            destroyed: false,
-                        });
+                        if (!this.data.tree) {
+                            this.el.setAttribute("block-nav-mesh", {
+                                enabled: true,
+                                destroyed: false,
+                            });
+                        }
                     }
 
                     this.done = true;
@@ -7447,7 +7465,7 @@
 
         function clearTerrain() {
             const scene = document.querySelector("a-scene");
-            const arr = Array.from(document.querySelectorAll("[terrain-tile]"));
+            const arr = Array.from(scene.querySelectorAll("[terrain-tile]"));
             arr.forEach(a => a.parentElement.removeChild(a));
         }
 
@@ -9739,7 +9757,7 @@
             <a-sphere id="myPlanet" position="0 0 0" radius="20" color="orange"></a-sphere>
         </a-entity>
         <a-entity id="grass-mesh" gltf-model="/meshes/Model_Redo/Grass/Grass.glb" model-loaded-bvh instanced-mesh="capacity: 20480; positioning: world;"></a-entity>
-        <a-entity id="tree-mesh" gltf-model="/meshes/Model_Redo/stylished_fir/Tree.glb" model-loaded-bvh instanced-mesh="capacity: 2048; positioning: world;"></a-entity>
+        <a-entity id="tree-mesh" gltf-model="/meshes/Model_Redo/stylished_fir/Tree.glb" model-loaded-bvh instanced-mesh="capacity: 2048; positioning: world; updateMode: auto;"></a-entity>
         <a-entity id="camera-rig" globe-movement-controls="enabled: true; planet: #myPlanet; radius: 115" position="0 115 0" networked="template: #avatar-template; attachTemplateToLocal: false;">
             <a-entity camera position="0 0 0" cursor-updater cursor="rayOrigin: entity; downEvents: npc-trigger;" raycaster="far: 50; interval: 100; objects: .clickable; enabled: true;" align-with-gamepad="enabled: false; key: R_SHOULDER_1;">
                 <a-cursor color="white" radius="0.01" position="0 0 -1" rotation="0 0 0" scale="1 1 1" align-with-projection="wizardShow: false;"></a-cursor>
