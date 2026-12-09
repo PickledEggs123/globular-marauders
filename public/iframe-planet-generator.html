@@ -4876,11 +4876,37 @@
                             particle.components.position.update({x: 0, y: 0, z: 0});
                             particle.object3D.updateMatrix();
                             this.system.registerTree(this.el, particle);
+
+                            // make data to make tree hittable
+                            particle.setAttribute("building", "TREE".toString().toLowerCase());
+                            particle.setAttribute("npc-faction", "nature");
+                            particle.setAttribute("building-health", "health: 400");
+                            particle.setAttribute("building-death", "");
                             particle.setAttribute("rise-out-of-ground", {
                                 position: point.clone(),
                                 tree: true,
                             });
                             particles.push(particle);
+
+                            // make data to hit tree
+                            particle.makeHitReady = () => {
+                                const entity = document.createElement("a-entity");
+                                entity.setAttribute("class", "building-hit-node");
+                                entity.setAttribute("npc-faction", particle.components['npc-faction'].data);
+                                entity.setAttribute("npc-finder", "active: false;");
+                                entity.setAttribute("building-npc-node", "");
+                                entity.setAttribute("set-building-id", "");
+                                particle.sceneEl.object3D.add(entity.object3D);
+                                entity.object3D.position.copy(particle.object3D.position);
+                                particle.sceneEl.object3D.remove(entity.object3D);
+                                particle.appendChild(entity);
+                            };
+                            particle.makeHitGone = () => {
+                                const entities = Array.from(this.el.querySelectorAll(".building-hit-node"));
+                                for (const entity of entities) {
+                                    this.el.removeChild(entity);
+                                }
+                            };
                         }
                         this.el.object3D.parent.matrixWorldAutoUpdate = true;
                         this.el.object3D.matrixWorldAutoUpdate = true;
@@ -5301,6 +5327,12 @@
                     case "temple": {
                         buildingTypes = [
                             "temple"
+                        ];
+                        break;
+                    }
+                    case "tree": {
+                        buildingTypes = [
+                            "tree"
                         ];
                         break;
                     }
@@ -6297,6 +6329,9 @@
             },
             handleDeath: function () {
                 this.el.emit('sink', true);
+                if (this.el.classList.contains("tree")) {
+                    return;
+                }
                 this.el.setAttribute("despawn", "");
             },
         });
@@ -7205,8 +7240,8 @@
 
                 if (!this.begin && !this.active) {
                     this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox[this.reverse ? 'min' : 'max'][this.data.tree ? 'y' : 'z']), this.reverse ? 100 : -100);
-                    this.startTime = (t / 1000) + (this.data.tree ? 10 : 0);
-                    this.endTime = (t / 1000) + (this.data.tree ? 10 : 0) + this.maxHeight;
+                    this.startTime = (t / 1000);
+                    this.endTime = (t / 1000) + this.maxHeight;
                     this.begin = true;
                     this.active = true;
 
@@ -7243,6 +7278,9 @@
                         this.el.object3D.updateWorldMatrix(false, true);
                         if (c >= 0) {
                             this.active = false;
+                            if (this.data.tree) {
+                                this.el.makeHitReady();
+                            }
                         }
                     }
                     if (this.reverse && !this.data.stay) {
@@ -7260,6 +7298,9 @@
                         this.el.object3D.updateWorldMatrix(false, true);
                         if (c <= -this.maxHeight) {
                             this.active = false;
+                            if (this.data.tree) {
+                                this.el.makeHitGone();
+                            }
                         }
                     }
                 }
