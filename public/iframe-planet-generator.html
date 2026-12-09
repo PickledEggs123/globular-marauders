@@ -4854,7 +4854,7 @@
                     this.begin = false;
                     return;
                 }
-                if (this.data.trigger === "shrink" && this.lastTick + 10 <= t / 1000) {
+                if (this.data.trigger === "shrink" && this.lastTick + 60 <= t / 1000) {
                     this.el.setAttribute("tree-regrow", "trigger: grow;");
                     const c = this.el.components['rise-out-of-ground'];
                     c.done = false;
@@ -4873,9 +4873,21 @@
             init: function () {
                 this.innerAddGrass = this.addGrass.bind(this);
                 this.innerRemoveGrass = this.removeGrass.bind(this);
-                this.el.addEventListener('add-tree', this.innerAddGrass);
-                this.el.addEventListener('remove-tree', this.innerRemoveGrass);
+                this.addedHandlers = false;
                 this.system = this.el.sceneEl.systems['tree-particles'];
+            },
+            tick: function () {
+                if (!this.addedHandlers && spawnTreesNow) {
+                    this.el.addEventListener('add-tree', this.innerAddGrass);
+                    this.el.addEventListener('remove-tree', this.innerRemoveGrass);
+                    this.addedHandlers = true;
+                    return
+                }
+                if (this.addedHandlers && !spawnTreesNow) {
+                    this.el.removeEventListener('add-tree', this.innerAddGrass);
+                    this.el.removeEventListener('remove-tree', this.innerRemoveGrass);
+                    this.addedHandlers = false;
+                }
             },
             addGrass: function () {
                 const meshes = [];
@@ -4886,6 +4898,9 @@
                 });
                 const mesh = meshes[0];
                 if (mesh) {
+                    const type = "TREE";
+                    const str = characterModels.get(type);
+                    const meshId = getBuildingLodHash(str, 2048, "auto");
                     const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 16);
 
                     const updateTerrainWithGrass = () => {
@@ -4897,8 +4912,10 @@
                             const model = document.createElement('a-entity');
                             model.setAttribute("class", "data");
                             model.setAttribute('rotation', '90 0 0');
-                            model.setAttribute('instanced-mesh-member', 'mesh: #tree-mesh; memberMesh: true;');
+                            getBuildingLodHash(str, 2048, "auto");
+                            model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true;`);
                             model.setAttribute('hide-from-camera', '');
+                            particle.setAttribute("networked", "template: #tree-template; attachTemplateToLocal: false;");
                             particle.appendChild(model);
                             particle.object3D.up = normal;
                             particle.object3D.lookAt(new THREE.Vector3().copy(point).add(new THREE.Vector3().random()));
@@ -4910,7 +4927,7 @@
                             this.system.registerTree(this.el, particle);
 
                             // make data to make tree hittable
-                            particle.setAttribute("building", "TREE".toString().toLowerCase());
+                            particle.setAttribute("building", type.toString().toLowerCase());
                             particle.setAttribute("npc-faction", "nature");
                             particle.setAttribute("building-health", "health: 400");
                             particle.setAttribute("building-death", "");
@@ -4954,7 +4971,7 @@
                         this.el.object3D.matrixWorldAutoUpdate = true;
                         this.el.object3D.parent.matrixWorldAutoUpdate = true;
                     };
-                    const treeMesh = document.querySelector("#tree-mesh");
+                    const treeMesh = document.querySelector(`#${meshId}`);
                     if (treeMesh.getObject3D("mesh")) {
                         updateTerrainWithGrass();
                     } else {
@@ -4974,8 +4991,10 @@
                 }
             },
             remove: function () {
-                this.el.removeEventListener('add-tree', this.innerAddGrass);
-                this.el.removeEventListener('remove-tree', this.innerRemoveGrass);
+                if (this.addedHandlers) {
+                    this.el.removeEventListener('add-tree', this.innerAddGrass);
+                    this.el.removeEventListener('remove-tree', this.innerRemoveGrass);
+                }
             },
         });
 
@@ -5192,29 +5211,40 @@
                 }
 
                 // auto update clickable
-                const className = "clickable";
-                if (cameraPos.dot(tilePos) > cos45 && !this.el.classList.contains(className)) {
-                    this.el.classList.add(className);
-                    if (this.el.components['has-terrain-tile-physics']) {
-                        this.el.emit("add-physics");
+                {
+                    const className = "clickable";
+                    if (cameraPos.dot(tilePos) > cos45 && !this.el.classList.contains(className)) {
+                        this.el.classList.add(className);
+                        if (this.el.components['has-terrain-tile-physics']) {
+                            this.el.emit("add-physics");
+                        }
+                        if (this.el.components['grass-particles']) {
+                            this.el.emit("add-grass");
+                        }
                     }
-                    if (this.el.components['grass-particles']) {
-                        this.el.emit("add-grass");
-                    }
-                    if (this.el.components['tree-particles']) {
-                        this.el.emit("add-tree");
+                    if (cameraPos.dot(tilePos) <= cos45 && this.el.classList.contains(className)) {
+                        this.el.classList.remove(className);
+                        if (this.el.components['has-terrain-tile-physics']) {
+                            this.el.emit("remove-physics");
+                        }
+                        if (this.el.components['grass-particles']) {
+                            this.el.emit("remove-grass");
+                        }
                     }
                 }
-                if (cameraPos.dot(tilePos) <= cos45 && this.el.classList.contains(className)) {
-                    this.el.classList.remove(className);
-                    if (this.el.components['has-terrain-tile-physics']) {
-                        this.el.emit("remove-physics");
+                {
+                    const className = "tree-active";
+                    if (cameraPos.dot(tilePos) > cos45 && !this.el.classList.contains(className) && spawnTreesNow) {
+                        this.el.classList.add(className);
+                        if (this.el.components['tree-particles']) {
+                            this.el.emit("add-tree");
+                        }
                     }
-                    if (this.el.components['grass-particles']) {
-                        this.el.emit("remove-grass");
-                    }
-                    if (this.el.components['tree-particles']) {
-                        this.el.emit("remove-tree");
+                    if (cameraPos.dot(tilePos) <= cos45 && this.el.classList.contains(className) && spawnTreesNow) {
+                        this.el.classList.remove(className);
+                        if (this.el.components['tree-particles']) {
+                            this.el.emit("remove-tree");
+                        }
                     }
                 }
             },
@@ -6624,6 +6654,17 @@
                 rootGoldCoin.setAttribute("npc-faction", "other-players");
                 rootGoldCoin.setAttribute("npc-finder", "active: false;");
                 rootGoldCoin.setAttribute("networked-building-health", "");
+            }  else if (charModelId === "TREE") {
+                const dataEl = document.createElement("a-entity");
+                dataEl.setAttribute("class", "data");
+                dataEl.setAttribute("scale", "1 1 1");
+                dataEl.setAttribute("rotation", "-90 0 0");
+                getBuildingLodHash(str, 2048, "auto");
+                dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
+                rootGoldCoin.appendChild(dataEl);
+                rootGoldCoin.setAttribute("npc-faction", "nature");
+                rootGoldCoin.setAttribute("npc-finder", "active: false;");
+                rootGoldCoin.setAttribute("networked-building-health", "");
             } else {
                 getBuildingLodHash(str, 2000, "auto");
                 rootGoldCoin.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 2000; memberMesh: ${memberMesh};`);
@@ -6745,6 +6786,35 @@
                                 },
                                 {
                                     component: 'block-nav-mesh',
+                                },
+                                {
+                                    selector: '.data',
+                                    component: 'scale',
+                                },
+                                {
+                                    selector: '.data',
+                                    component: 'rotation',
+                                },
+                                {
+                                    selector: '.data',
+                                    component: 'globe-networked-instanced-mesh-member',
+                                    requiresNetworkUpdate: componentRequiresUpdate,
+                                },
+                            ]
+                        });
+                    }
+                } else  if (charModelId === "TREE") {
+                    if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                        NAF.schemas.add({
+                            template: `#${templateId}`,
+                            components: [
+                                {
+                                    component: 'position',
+                                    requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                                },
+                                {
+                                    component: 'rotation',
+                                    requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
                                 },
                                 {
                                     selector: '.data',
@@ -7583,6 +7653,15 @@
         }
 
         /**
+         * Flag to activate terrain trees
+         * @type {boolean}
+         */
+        let spawnTreesNow = false;
+        function spawnTrees() {
+            spawnTreesNow = true;
+        }
+
+        /**
          * A list of houses to generate when there is a host or new host,
          * the reason for this list is that now houses are a type of NPC, but they look like buildings
          *
@@ -7873,6 +7952,7 @@
                 const hostSpanEle = document.getElementById("host-span");
                 if (hostSpanEle.textContent === "HOST") {
                     spawnHouses();
+                    spawnTrees();
                 }
             }
         }
@@ -9838,7 +9918,6 @@
             <a-sphere id="myPlanet" position="0 0 0" radius="20" color="orange"></a-sphere>
         </a-entity>
         <a-entity id="grass-mesh" gltf-model="/meshes/Model_Redo/Grass/Grass.glb" model-loaded-bvh instanced-mesh="capacity: 20480; positioning: world;"></a-entity>
-        <a-entity id="tree-mesh" gltf-model="/meshes/Model_Redo/stylished_fir/Tree.glb" model-loaded-bvh instanced-mesh="capacity: 2048; positioning: world; updateMode: auto;"></a-entity>
         <a-entity id="camera-rig" globe-movement-controls="enabled: true; planet: #myPlanet; radius: 115" position="0 115 0" networked="template: #avatar-template; attachTemplateToLocal: false;">
             <a-entity camera position="0 0 0" cursor-updater cursor="rayOrigin: entity; downEvents: npc-trigger;" raycaster="far: 50; interval: 100; objects: .clickable; enabled: true;" align-with-gamepad="enabled: false; key: R_SHOULDER_1;">
                 <a-cursor color="white" radius="0.01" position="0 0 -1" rotation="0 0 0" scale="1 1 1" align-with-projection="wizardShow: false;"></a-cursor>

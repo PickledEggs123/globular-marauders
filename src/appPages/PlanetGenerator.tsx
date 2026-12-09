@@ -158,6 +158,7 @@ export const PlanetGenerator = () => {
         context.gameData = data;
 
         const staticMeshPaths = [
+            "/meshes/Model_Redo/stylished_fir/Tree.glb",
             "/meshes/Model_Redo/Port/Port.glb",
             "/meshes/Model_Redo/House/House.glb",
             "/meshes/Model_Redo/Temple/Temple.glb",
@@ -232,6 +233,7 @@ export const PlanetGenerator = () => {
             }
 
             const warriorDataUri = gltf[gltf.length - 7] as string;
+            addCharacterModel(iframeRef.current, "TREE", gltf[gltf.length - 31] as string, true);
             addCharacterModel(iframeRef.current, "PORT", new Array(3).fill(gltf[gltf.length - 30] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "HOUSE", new Array(3).fill(gltf[gltf.length - 29] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "TEMPLE", new Array(3).fill(gltf[gltf.length - 28] as string).join("|"), true);
