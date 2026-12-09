@@ -5,7 +5,6 @@ WORKDIR /app
 ARG _GITHUB_ACCESS_TOKEN
 
 COPY package.json package-lock.json* ./
-RUN echo "always-auth=true" > ~/.npmrc
 RUN echo "//npm.pkg.github.com/:_authToken=${_GITHUB_ACCESS_TOKEN}" >> ~/.npmrc
 RUN npm install
 RUN rm -f ~/.npmrc
