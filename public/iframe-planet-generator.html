@@ -4833,6 +4833,38 @@
             },
         });
 
+        AFRAME.registerComponent('tree-regrow', {
+            schema: {
+                trigger: {
+                    default: "none", oneOf: ["none", "grow", "shrink"]
+                },
+            },
+            init: function () {
+                this.lastTick = null;
+                this.begin = false;
+            },
+            update: function (oldData) {
+                if (oldData.trigger !== this.data.trigger && ["grow", "shrink"].includes(this.data.trigger)) {
+                    this.begin = true;
+                }
+            },
+            tick: function (t) {
+                if (this.begin === true) {
+                    this.lastTick = t / 1000;
+                    this.begin = false;
+                    return;
+                }
+                if (this.data.trigger === "shrink" && this.lastTick + 10 <= t / 1000) {
+                    this.el.setAttribute("tree-regrow", "trigger: grow;");
+                    const c = this.el.components['rise-out-of-ground'];
+                    c.done = false;
+                    c.begin = false;
+                    c.active = false;
+                    c.reverse = false;
+                }
+            },
+        });
+
         AFRAME.registerComponent('tree-particles', {
             dependencies: ["terrain-tile", "position"],
             schema: {
@@ -4882,6 +4914,7 @@
                             particle.setAttribute("npc-faction", "nature");
                             particle.setAttribute("building-health", "health: 400");
                             particle.setAttribute("building-death", "");
+                            particle.setAttribute("tree-regrow", "trigger: grow;");
                             particle.setAttribute("rise-out-of-ground", {
                                 position: point.clone(),
                                 tree: true,
@@ -4899,13 +4932,16 @@
                                 particle.sceneEl.object3D.add(entity.object3D);
                                 entity.object3D.position.copy(particle.object3D.position);
                                 particle.sceneEl.object3D.remove(entity.object3D);
+                                particle.setAttribute("building-health", "health: 400");
+                                particle.setAttribute("tree-regrow", "trigger: none;");
                                 particle.appendChild(entity);
                             };
                             particle.makeHitGone = () => {
-                                const entities = Array.from(this.el.querySelectorAll(".building-hit-node"));
+                                const entities = Array.from(particle.querySelectorAll(".building-hit-node"));
                                 for (const entity of entities) {
-                                    this.el.removeChild(entity);
+                                    particle.removeChild(entity);
                                 }
+                                particle.setAttribute("tree-regrow", "trigger: shrink;");
                             };
                         }
                         this.el.object3D.parent.matrixWorldAutoUpdate = true;
@@ -7239,7 +7275,7 @@
                 }
 
                 if (!this.begin && !this.active) {
-                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox[this.reverse ? 'min' : 'max'][this.data.tree ? 'y' : 'z']), this.reverse ? 100 : -100);
+                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox['max'][this.data.tree ? 'y' : 'z']), -100);
                     this.startTime = (t / 1000);
                     this.endTime = (t / 1000) + this.maxHeight;
                     this.begin = true;
@@ -7263,6 +7299,8 @@
                 }
 
                 if (this.begin && this.active) {
+
+                    // grow phase
                     if (!this.reverse) {
                         const l = THREE.MathUtils.mapLinear(t / 1000, this.startTime, this.endTime, -this.maxHeight, 0);
                         const c = THREE.MathUtils.clamp(l, -this.maxHeight, 0);
@@ -7283,6 +7321,8 @@
                             }
                         }
                     }
+
+                    // shrink phase
                     if (this.reverse && !this.data.stay) {
                         const l = THREE.MathUtils.mapLinear(t / 1000, this.startTime, this.endTime, 0, -this.maxHeight);
                         const c = THREE.MathUtils.clamp(l, -this.maxHeight, 0);
