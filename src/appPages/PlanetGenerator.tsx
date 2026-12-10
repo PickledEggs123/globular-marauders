@@ -72,10 +72,19 @@ export const PlanetGenerator = () => {
     };
 
     const addBuildings = (iframe: HTMLIFrameElement, buildings: IGameBuilding[], dataUris: string[]) => {
+        let teepeeCount = 0;
+        const teepeeMax = 9;
         const houseArray = buildings.map(building => {
             const { point, lookAt, type } = building;
+
+            let t = type;
+            if (t === "HOUSE") {
+                // @ts-ignore
+                t = `TEEPEE${teepeeCount % teepeeMax}`;
+                teepeeCount += 1;
+            }
             return JSON.stringify({
-                type: type.toUpperCase(),
+                type: t.toUpperCase(),
                 point: point.map(x => x * PLANET_SIZE),
                 lookAt: lookAt.map(x => x * PLANET_SIZE)
             });
@@ -158,6 +167,15 @@ export const PlanetGenerator = () => {
         context.gameData = data;
 
         const staticMeshPaths = [
+            "/meshes/9pack_files/files/reed_hut_01_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_02_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_03_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_04_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_05_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_06_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/reed_hut_07_export/export/mesh/hut.glb",
+            "/meshes/9pack_files/files/platform_export/export/mesh/platform.glb",
+            "/meshes/9pack_files/files/shelter_export/export/mesh/shelter.glb",
             "/meshes/Model_Redo/stylished_fir/Tree.glb",
             "/meshes/Model_Redo/Port/Port.glb",
             "/meshes/Model_Redo/House/House.glb",
@@ -233,6 +251,15 @@ export const PlanetGenerator = () => {
             }
 
             const warriorDataUri = gltf[gltf.length - 7] as string;
+            addCharacterModel(iframeRef.current, "TEEPEE0", new Array(3).fill(gltf[gltf.length - 40] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE1", new Array(3).fill(gltf[gltf.length - 39] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE2", new Array(3).fill(gltf[gltf.length - 38] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE3", new Array(3).fill(gltf[gltf.length - 37] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE4", new Array(3).fill(gltf[gltf.length - 36] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE5", new Array(3).fill(gltf[gltf.length - 35] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE6", new Array(3).fill(gltf[gltf.length - 34] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE7", new Array(3).fill(gltf[gltf.length - 33] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "TEEPEE8", new Array(3).fill(gltf[gltf.length - 32] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "TREE", gltf[gltf.length - 31] as string, true);
             addCharacterModel(iframeRef.current, "PORT", new Array(3).fill(gltf[gltf.length - 30] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "HOUSE", new Array(3).fill(gltf[gltf.length - 29] as string).join("|"), true);

@@ -5234,18 +5234,18 @@
                 }
                 {
                     const className = "tree-active";
-                    if (cameraPos.dot(tilePos) > cos45 && !this.el.classList.contains(className) && spawnTreesNow) {
+                    if (!this.el.classList.contains(className) && spawnTreesNow) {
                         this.el.classList.add(className);
                         if (this.el.components['tree-particles']) {
                             this.el.emit("add-tree");
                         }
                     }
-                    if (cameraPos.dot(tilePos) <= cos45 && this.el.classList.contains(className) && spawnTreesNow) {
-                        this.el.classList.remove(className);
-                        if (this.el.components['tree-particles']) {
-                            this.el.emit("remove-tree");
-                        }
-                    }
+                    // if (this.el.classList.contains(className) && spawnTreesNow) {
+                    //     this.el.classList.remove(className);
+                    //     if (this.el.components['tree-particles']) {
+                    //         this.el.emit("remove-tree");
+                    //     }
+                    // }
                 }
             },
         });
@@ -6636,7 +6636,7 @@
                 rootGoldCoin.setAttribute("networked-ship-health", "");
                 rootGoldCoin.setAttribute("cannonball-collider", "");
                 rootGoldCoin.appendChild(dataEl);
-            } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT") {
+            } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
                 const dataEl = document.createElement("a-entity");
                 dataEl.setAttribute("class", "data");
                 dataEl.setAttribute("scale", "1 1 1");
@@ -6771,7 +6771,7 @@
                             ]
                         });
                     }
-                } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT") {
+                } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
                     if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
                         NAF.schemas.add({
                             template: `#${templateId}`,
@@ -7306,6 +7306,10 @@
                     type: "boolean",
                     default: false,
                 },
+                teepee: {
+                    type: "boolean",
+                    default: false,
+                },
             },
             init: function () {
                 this.done = false;
@@ -7345,7 +7349,7 @@
                 }
 
                 if (!this.begin && !this.active) {
-                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox['max'][this.data.tree ? 'y' : 'z']), -100);
+                    this.maxHeight = meshes.reduce((acc, x) => Math.max(acc, x.geometry.boundingBox['max'][this.data.tree || this.data.teepee ? 'y' : 'z']), -100);
                     this.startTime = (t / 1000);
                     this.endTime = (t / 1000) + this.maxHeight;
                     this.begin = true;
@@ -7703,6 +7707,7 @@
                 rootHouse.setAttribute("rise-out-of-ground", {
                     position,
                     stay: type === "PORT",
+                    teepee: type.startsWith("TEEPEE"),
                 });
                 if (type !== "PORT") {
                     rootHouse.setAttribute("block-nav-mesh", {
@@ -8732,7 +8737,7 @@
                             globeMovementControls.setAttribute("globe-movement-controls", {enabled: !scene.components['coin-purse'].getUnit().includes("ship")})
                         }
                     } else {
-                        const ships = document.querySelectorAll(`.${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
+                        const ships = document.querySelectorAll(`${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
                         ships.forEach(s => {
                             s.emit("fire-cannons", this.data.selector);
                         });
@@ -8766,7 +8771,7 @@
                 const scene = this.el.sceneEl;
                 const isShip = scene.components['coin-purse'].getUnit().includes("ship");
                 if (isShip) {
-                    const ships = document.querySelectorAll(`.${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
+                    const ships = document.querySelectorAll(`${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
                     ships.forEach(s => {
                         s.setAttribute("globe-ship-controls", {enabled: false});
                     });
