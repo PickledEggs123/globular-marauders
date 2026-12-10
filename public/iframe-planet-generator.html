@@ -5234,18 +5234,18 @@
                 }
                 {
                     const className = "tree-active";
-                    if (cameraPos.dot(tilePos) > cos45 && !this.el.classList.contains(className) && spawnTreesNow) {
+                    if (!this.el.classList.contains(className) && spawnTreesNow) {
                         this.el.classList.add(className);
                         if (this.el.components['tree-particles']) {
                             this.el.emit("add-tree");
                         }
                     }
-                    if (cameraPos.dot(tilePos) <= cos45 && this.el.classList.contains(className) && spawnTreesNow) {
-                        this.el.classList.remove(className);
-                        if (this.el.components['tree-particles']) {
-                            this.el.emit("remove-tree");
-                        }
-                    }
+                    // if (this.el.classList.contains(className) && spawnTreesNow) {
+                    //     this.el.classList.remove(className);
+                    //     if (this.el.components['tree-particles']) {
+                    //         this.el.emit("remove-tree");
+                    //     }
+                    // }
                 }
             },
         });
@@ -8732,7 +8732,7 @@
                             globeMovementControls.setAttribute("globe-movement-controls", {enabled: !scene.components['coin-purse'].getUnit().includes("ship")})
                         }
                     } else {
-                        const ships = document.querySelectorAll(`.${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
+                        const ships = document.querySelectorAll(`${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
                         ships.forEach(s => {
                             s.emit("fire-cannons", this.data.selector);
                         });
@@ -8766,7 +8766,7 @@
                 const scene = this.el.sceneEl;
                 const isShip = scene.components['coin-purse'].getUnit().includes("ship");
                 if (isShip) {
-                    const ships = document.querySelectorAll(`.${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
+                    const ships = document.querySelectorAll(`${scene.components['coin-purse'].getUnit().split(":", 2)[0]}`);
                     ships.forEach(s => {
                         s.setAttribute("globe-ship-controls", {enabled: false});
                     });
