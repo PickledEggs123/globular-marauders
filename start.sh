@@ -16,6 +16,11 @@ find /app/public/meshes -type f \
     \( -name "*.glb" \) \
     -exec gzip -9 -k -f {} +
 
+# gzip web content
+find /app/public -type f \
+    \( -name "*.js" -name "*.cjs" -name "*.js.map" -name "*.html" \) \
+    -exec gzip -9 -k -f {} +
+
 # Start Next.js on internal port 3000
 PORT=3000 node server.js &
 NEXT_PID=$!
