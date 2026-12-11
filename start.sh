@@ -22,7 +22,7 @@ find /app/public -type f \
     -exec gzip -9 -k -f {} +
 
 # Start Next.js on internal port 3000
-PORT=3000 tsx server.ts &
+PORT=3000 node server.js &
 NEXT_PID=$!
 echo "$NEXT_PID NEXT.JS PID"
 
