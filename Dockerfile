@@ -35,6 +35,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Install Nginx and clean up apk cache
 RUN apk add --no-cache nginx
+RUN apk add --no-cache nginx-mod-http-brotli
 
 # Copy built Next.js app, node_modules, and WebSocket server
 COPY --from=builder /app/build/standalone ./
