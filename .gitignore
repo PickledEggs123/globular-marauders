@@ -35,4 +35,3 @@ yarn-error.log*
 /public/meshes/9pack_files/**/*.mtl
 /public/meshes/9pack_files/**/*.fbx
 /public/meshes/9pack_files/**/*.3ds
-/public/**/*.br
