@@ -3,7 +3,7 @@
 import React, {useState} from 'react';
 import {Container, Modal, Paper, Typography} from "@mui/material";
 
-export const ImageExpander = ({src, alt}: {src: string, alt: string}) => {
+export default ({src, alt}: {src: string, alt: string}) => {
     const [open, setOpen] = useState(false);
     return (
         open ? (

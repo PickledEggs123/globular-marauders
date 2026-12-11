@@ -6,7 +6,8 @@ import {WebsiteDrawer2} from "../Drawer";
 import {Paper, Button, Card, CardContent, CardHeader, Container, Grid, Typography} from "@mui/material";
 import {DelaunayGraph, VoronoiGraph} from "@pickledeggs123/globular-marauders-game/lib/src/Graph";
 import Quaternion from "quaternion";
-import {FadeIntoView} from "./components/FadeIntoView";
+import FadeIntoView from "./_components/FadeIntoViewWrapper";
+import {createStyles, makeStyles} from "@mui/styles";
 
 interface IThetaTableData {
     thetaNorth: number;
@@ -18,8 +19,28 @@ interface IThetaTableData {
     rotationDelta: number;
 }
 
-export const GameModel = () => {
+const useStyles = makeStyles((theme) =>
+    createStyles({
+        responsiveIframe: {
+            width: "100%",
+            aspectRatio: "1 / 1",
+            border: "none",
+            margin: 0,
+            padding: 0,
+        },
+        rootPage: {
+            width: "100%",
+            minHeight: "100vh",
+            height: "fit-content",
+            display: "flex",
+            flexDirection: "column"
+        },
+    })
+);
+
+export const GameModel = ({children}: {children: React.ReactNode}) => {
     const [thetaTable, setThetaTable] = useState<IThetaTableData[]>([]);
+    const classes = useStyles();
 
     const numPoints = 40;
 
@@ -187,7 +208,7 @@ export const GameModel = () => {
     }, []);
 
     return (
-        <Paper style={{width: "100%", minHeight: "100vh", height: "fit-content", display: "flex", flexDirection: "column"}}>
+        <Paper className={classes.rootPage}>
             <WebsiteDrawer2 rightSide={null} content={
                 <Container>
                     <Typography variant="h3">
@@ -245,7 +266,7 @@ export const GameModel = () => {
                                                             <tbody>
                                                                 {
                                                                     thetaTable.map(({thetaNorth, deltaNorth, southPoleDistance, rotationOffset, rotationDelta}, i) => (
-                                                                        <tr style={{fontWeight: southPoleDistance < 0.2 ? "bold" : southPoleDistance > 0.5 ? "100" : "500"}}>
+                                                                        <tr key={i} style={{fontWeight: southPoleDistance < 0.2 ? "bold" : southPoleDistance > 0.5 ? "100" : "500"}}>
                                                                             <td>{i}</td>
                                                                             <td>{southPoleDistance.toFixed(3)}</td>
                                                                             <td>{thetaNorth.toFixed(3)}</td>
@@ -266,33 +287,7 @@ export const GameModel = () => {
                                     <Button variant="contained" onClick={() => {
                                         drawGraph();
                                     }}>Refresh</Button>
-                                    <Typography variant="body1">
-                                        This chart shows the great circle arcs across a sphere but mapped onto a pizza pie chart. Notice
-                                        that the forward direction follows the curve of the circle. Follow the curve with your finger and the direction of
-                                        the curve should also be the same direction. What's strange is how the curve bends and warps but the video game should
-                                        render that bendy curve as the same direction. We need to figure out how the direction of the curve changes relative to
-                                        the x y flat plane the game is projected onto. For example: notice how the middle of the chart is a straight line with very
-                                        little change in direction, that will result in the north pole having a small change in direction. The edge has a large
-                                        change of direction, that will result in the south pole having a large change in direction. I think the game renders
-                                        sprites in x y flat plane which contains the projection of a sphere, this is the source of the error. The AI and
-                                        physics works correctly so the root cause of the rotation bug is the projection. Projecting position works fine, Projecting
-                                        rotation does not. This is the most difficult part to make this game work, once this is solved, it's a matter of adding content.
-                                    </Typography>
-                                    <br/>
-                                    <Typography variant="body1">
-                                        If we add the rotation/angular/orientation gradient/derivative to the angle, we might approximate
-                                        the rotation bug, this would require storing two positions. The two positions are projected onto this pizza pie chart and
-                                        the angle between the two points are computed. This correction value is then added to the angle.
-                                    </Typography>
-                                    <br/>
-                                    <Typography variant="body1">
-                                        Added the Theta Correction Chart to experiment with multiple polar charts to make the transition
-                                        between hemispheres more smooth. The original code had an error where when you moved near
-                                        the south pole with a polar distance less than 0.1, it would throw values as large as 90 degrees.
-                                        That would force the spaceship to rotate 90 degrees side ways when approaching the south pole.
-                                        The goal is to avoid hard changes which are shown in red highlight. When you're near the poles, the
-                                        table will bold the text.
-                                    </Typography>
+                                    {children}
                                 </CardContent>
                             </Card>
                         </Grid>

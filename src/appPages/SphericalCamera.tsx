@@ -23,7 +23,14 @@ const useStyles = makeStyles((theme) =>
             border: "none",
             margin: 0,
             padding: 0,
-        }
+        },
+        rootPage: {
+            width: "100%",
+            minHeight: "100vh",
+            height: "fit-content",
+            display: "flex",
+            flexDirection: "column"
+        },
     })
 );
 
@@ -31,7 +38,7 @@ export const SphericalCamera = () => {
     const classes = useStyles();
 
     return (
-        <Paper style={{width: "100%", minHeight: "100vh", height: "fit-content", display: "flex", flexDirection: "column"}}>
+        <Paper className={classes.rootPage}>
             <WebsiteDrawer2 rightSide={
                 null
             } content={

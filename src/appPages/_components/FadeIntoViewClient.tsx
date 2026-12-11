@@ -3,7 +3,7 @@
 import React, {useEffect} from "react";
 import {Fade} from "@mui/material";
 
-export const FadeIntoView = ({children}: { children: React.ReactElement }) => {
+export default ({children}: { children: React.ReactElement }) => {
     const [fadeIn, setFadeIn] = React.useState(false);
     const ref = React.useRef<HTMLDivElement | null>(null);
     useEffect(() => {
@@ -25,5 +25,5 @@ export const FadeIntoView = ({children}: { children: React.ReactElement }) => {
         <Fade ref={ref} translate={"yes"} in={fadeIn}>
             {children}
         </Fade>
-    )
+    );
 }
