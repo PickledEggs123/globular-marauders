@@ -43,7 +43,7 @@
     "ws": "^8.23.1"
   },
   "scripts": {
-    "start": "tsx ./server.ts",
+    "start": "node ./server.js",
     "build": "next build",
     "dev": "tsx ./server.ts --dev",
     "prepare": "next-ws patch"
