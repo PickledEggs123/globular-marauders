@@ -7027,8 +7027,23 @@
             if (!nodesDestinationEl[0] || !nodesBuildingEl[0]) {
                 return;
             }
-            const destination2 = nodesDestinationEl[0].object3D.position.clone();
+
             const pos = nodesBuildingEl[0].object3D.position.clone();
+
+            // find the closest destination
+            const [bestNode] = nodesDestinationEl.reduce((acc, x) => {
+                const [, distance] = acc;
+                const newDistance = x.object3D.position.distanceTo(pos);
+                if (newDistance < distance) {
+                    return [x, newDistance];
+                } else {
+                    return acc;
+                }
+            }, [null, Number.POSITIVE_INFINITY]);
+            if (!bestNode) {
+                return;
+            }
+            const destination2 = bestNode.object3D.position.clone();
             rootNpc.setAttribute("position", `${pos.x} ${pos.y} ${pos.z}`);
             rootNpc.setAttribute("rotation", "0 0 0");
             rootNpc.setAttribute("npc-agent", `building: #${buildingId}`);
@@ -7073,14 +7088,30 @@
             if (!nodesDestinationEl[0] || !rootNpc) {
                 return;
             }
-            const destination2 = nodesDestinationEl[0].object3D.position.clone();
+
+            let start = new THREE.Vector3().copy(rootNpc.components['networked-globe-nav-agent'].data.destination);
+
+            // find the closest destination
+            const [bestNode] = nodesDestinationEl.reduce((acc, x) => {
+                const [, distance] = acc;
+                const newDistance = x.object3D.position.distanceTo(start);
+                if (newDistance < distance) {
+                    return [x, newDistance];
+                } else {
+                    return acc;
+                }
+            }, [null, Number.POSITIVE_INFINITY]);
+            if (!bestNode) {
+                return;
+            }
+            const destination2 = bestNode.object3D.position.clone();
             rootNpc.setAttribute("networked-globe-nav-agent", {active: false});
 
-            const start = new THREE.Vector3().copy(rootNpc.components['networked-globe-nav-agent'].data.destination);
             if (start.length() <= 0) {
                 start.copy(destination2);
                 rootNpc.object3D.position.copy(start.clone());
             }
+
             rootNpc.setAttribute("networked-globe-nav-agent", {
                 active: true,
                 start,
