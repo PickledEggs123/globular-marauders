@@ -1,0 +1,283 @@
+PRIVACY POLICY
+Play Planet
+Last updated: December 11, 2026
+
+
+1. Privacy at a glance
+
+This summary highlights our main privacy practices. The sections below explain them in more detail.
+
+• Information we collect: your name or username, phone number, email address and password, together with anything you send us when you contact us.
+• How we use it: to operate our website, respond to your requests and protect our services and your information.
+• Analytics: we measure how people use our website, to improve it.
+• Advertising: we do not show ads or use advertising trackers.
+• Selling your information: we do not sell your personal information.
+• Your rights: you can ask to see, correct or delete your personal information.
+
+
+2. Who we are
+
+This Privacy Policy explains how Play Planet (“we”, “us”, “our”) collects, uses, shares and protects your personal information when you visit our website.
+
+It applies to our website, playplanet.io.
+
+Play Planet is based in the United States.
+
+Under EU and UK data protection law, Play Planet is the controller of your personal data: the one who decides how and why it is used.
+
+“Personal information” means information that identifies you or can reasonably be linked to you, such as your name, contact details or device identifiers. Some laws call it “personal data”.
+
+This policy is effective as of December 11, 2026.
+
+
+3. Information we collect
+
+We collect information you give us directly, and some technical information when you use our website.
+
+Information you provide directly
+
+We ask for the following:
+
+• Name or username: to know who you are and address you correctly.
+• Email address: to contact you about your account, purchases and requests.
+• Phone number: to contact you when that is the best way to help with your request.
+• Password: to protect your account.
+
+Account information and social login
+
+When you create an account, we keep your login details and account settings so you can sign in and use it.
+
+You can also sign in with Facebook, Twitter (X), Google, GitHub or LinkedIn. If you do, that provider shares basic profile information with us, such as your name, email address and profile picture, as your settings there allow. We never receive your password for that service. You can remove our access in your settings with the provider; your account with us stays open until you close it.
+
+Messages
+
+When you contact us, we receive what you write and the contact details we need to reply. Please only share personal information about other people if you are allowed to.
+
+Automatically collected information
+
+When you visit our website, your browser automatically sends information such as your IP address, browser type, operating system, the page you came from, the pages you request and the date and time. We and our hosting provider use it to deliver pages, resolve technical issues and keep the website secure.
+
+Providing personal information
+
+Providing information is your choice. However, without the information a request needs, we cannot provide it:
+
+• we need your login details to create and keep your account;
+• we need enough information to understand your message before we can respond to it.
+
+
+4. How we use your information
+
+We use personal information for the purposes described in this policy, mainly:
+
+• operating and improving our website;
+• creating and managing your account;
+• sending you messages you need about your account or purchases, such as confirmations, receipts and important notices;
+• responding to your messages, questions and requests;
+• understanding how people use our website, to improve it;
+• protecting our website and its users from fraud, abuse, unauthorized access and other security risks;
+• meeting our legal obligations, and establishing, exercising or defending legal claims.
+
+Before we use your information for a new purpose, we will update this policy and, where the law requires it, ask for your consent.
+
+Legal bases (EU and UK)
+
+Under the GDPR and UK GDPR, we need a legal basis to use your personal data. We rely on these:
+
+• Contract: to provide your account and its features.
+• Consent: to use non-essential cookies and similar tracking technologies.
+• Legitimate interests: to respond to messages, operate and improve our website and keep it secure, where those interests are not outweighed by your rights.
+• Legal obligation: to respond to lawful requests from authorities and meet other legal requirements.
+
+You can ask us which legal basis applies to a particular use of your data.
+
+
+5. Cookies and tracking technologies
+
+Cookies are small files stored on your device that let a website remember things between pages and visits.
+
+We use cookies to keep our website working and secure and to remember your preferences.
+
+We use local storage to remember your preferences between visits.
+
+We use sessions to remember information for the length of your visit.
+
+Essential cookies and similar technologies handle things like security and keeping you signed in. They cannot be disabled in our website.
+
+Some cookies are deleted when you close your browser; others stay until they expire or you delete them.
+
+Analytics
+
+We use analytics tools to understand how people use our website: the pages or screens visited, how long visits last, how people found us, and their approximate location, worked out from the IP address. We use this to see overall usage and trends, not to identify you.
+
+Your choices
+
+For users in the EU and UK, we ask for your consent before we use non-essential cookies and similar technologies.
+
+Refusing non-essential cookies does not stop you using the rest of our website.
+
+You can block or delete cookies in your browser settings. If you block essential cookies, some features may stop working.
+
+Our Cookie Policy, if we have one, gives more detail about the cookies we use and how to manage them.
+
+Browser privacy signals
+
+Do Not Track is a browser setting that asks websites not to track you. There is no agreed standard for responding to it, and our website does not respond to Do Not Track signals.
+
+Global Privacy Control (GPC) tells websites you want to opt out of the sale or sharing of your personal information. We honor GPC signals where the law treats them as a valid opt-out request.
+
+
+6. How we share your information
+
+We do not sell your personal information.
+
+We share personal information with service providers that help us operate our website, and only the information they need to perform their services:
+
+• Hosting and IT providers, to run our technical infrastructure.
+• Analytics providers, to measure how our website is used.
+• The sign-in provider you choose (Facebook, Twitter (X), Google, GitHub or LinkedIn), when you log in with it.
+• Professional advisers, such as accountants and lawyers, when we need their help.
+
+Service providers that handle personal information for us must protect it and use it only to provide their services to us.
+
+We disclose personal information to authorities when the law requires it, and when needed to protect our rights. If our business is sold or merged, personal information may pass to the new owner, who must keep protecting it as this policy describes.
+
+Our website may link to websites and services run by others. Their own privacy policies apply there, so please read them before you share information. The choices you make with us do not carry over to them.
+
+
+7. International data transfers
+
+When our service providers process personal data outside the EU or UK, we rely on safeguards the law recognizes, such as adequacy decisions or the Standard Contractual Clauses.
+
+You can contact us to ask whether your information is transferred abroad and which safeguards apply.
+
+
+8. Data retention
+
+We keep personal information only as long as we need it for the purposes in this policy or as the law requires. After that, we delete it or make it anonymous.
+
+• Information you give us: as long as we need it for the reason you gave it.
+• Account information: while your account is open, then as long as the law requires.
+• Analytics information: for the period set in our analytics tools.
+• Technical records: as long as needed to keep our website running and secure, or to look into a problem.
+• Messages: as long as needed to deal with your request and any follow-up.
+
+We keep information longer when we need it to resolve a dispute, enforce our agreements or meet a legal obligation.
+
+
+9. Data security
+
+We use reasonable technical and organizational measures to protect your personal information from unauthorized access, loss, change, disclosure and misuse. These include keeping our systems up to date and limiting access to the people who need it for their work.
+
+No way of sending or storing information is completely secure, so we cannot guarantee absolute security.
+
+You can help protect your account by using a strong password you do not use elsewhere, keeping your login details private and keeping your device up to date. Notify us immediately if you believe someone has used your account.
+
+If a data breach affects your personal information, we will tell you and the authorities when the law requires it. If you think your information has been misused, please contact us.
+
+
+10. Your privacy rights and choices
+
+You can ask us for a copy of your personal information, ask us to correct it if it is wrong or incomplete, or ask us to delete information we no longer need.
+
+To make a request, contact us using the details in “Contact us”. Tell us what you would like and give us enough information to find your records. We may ask you to confirm your identity first, so we never give your information to someone else.
+
+Making a request is free, and we will never treat you differently for using your rights. Some rights have legal limits: for example, we may have to keep some information by law. If that stops us doing what you ask, we will explain why.
+
+We respond to requests within the applicable statutory deadlines. “Regional privacy rights” below explains the extra rights and deadlines that apply where you live.
+
+Withdrawing consent
+
+Where we rely on your consent, you can withdraw it at any time. This does not affect processing carried out before you withdraw it.
+
+Deleting your account
+
+You can ask us to delete your account at any time by contacting us.
+
+When your account is deleted, we delete its personal information, except what the law requires us to keep.
+
+If you are dissatisfied with how we handle your information or a request, please contact us. You can also complain to the data protection authority where you live.
+
+
+11. Regional privacy rights
+
+European Union and United Kingdom
+
+The GDPR and UK GDPR give you these rights over your personal data:
+
+• Access: confirm whether we process your data, and get a copy of it with information about how we use it.
+• Rectification: have inaccurate or incomplete data corrected.
+• Erasure: have your data deleted when the legal conditions are met.
+• Restriction: ask us to limit how we use your data, for example while we check its accuracy or look into a complaint.
+• Portability: receive the data you gave us in a common, machine-readable format, or have it sent to another organization.
+• Objection: object to our use of your data based on legitimate interests, and to direct marketing at any time.
+• Withdrawing consent: where we rely on consent, withdraw it at any time.
+
+We respond to GDPR requests without undue delay and within one month. For complex or numerous requests, the law allows two more months; if we need them, we will tell you why within the first month.
+
+We do not make decisions about you with legal or similarly significant effects based solely on automated processing.
+
+You can complain to your local data protection authority, or in the UK to the Information Commissioner’s Office (ICO).
+
+California
+
+The California Consumer Privacy Act (CCPA), as amended by the CPRA, gives California residents extra rights over their personal information. We collect these categories of personal information:
+
+• Identifiers, such as your name, email address, IP address or account details.
+• Internet or network activity, such as the pages you visit and how you use our website.
+• Approximate location, from your IP address.
+• Account login details, such as your email address and password. California law calls this “sensitive personal information”; we use it only to run and protect your account, so the right to limit its use does not apply.
+
+We collect this information from you, your device and the providers named in this policy. Why we collect it, who receives it and how long we keep it are explained in the sections above.
+
+You have the right to:
+
+• know what personal information we collect, where it comes from, why we collect it and who we disclose it to;
+• delete your personal information;
+• correct inaccurate personal information;
+• opt out of the sale or sharing of your personal information;
+• limit certain uses of sensitive personal information;
+• not be treated differently for using these rights.
+
+We do not sell or share personal information.
+
+You can ask someone you authorize (an “authorized agent”) to make a request for you. We verify your identity, and the agent’s authority, before acting. We respond to requests to know, correct or delete within 45 days, which the law lets us extend.
+
+Under the California Online Privacy Protection Act (CalOPPA), this policy explains what personal information we collect, who we share it with and how you can review or correct it. We post any changes on this page.
+
+Other US states
+
+Several US states, including Virginia, Colorado, Connecticut, Texas and Oregon, have their own privacy laws. Depending on where you live, you may have the right to:
+
+• confirm whether we process your personal information, and access it;
+• correct inaccurate personal information;
+• delete your personal information;
+• get a portable copy of your personal information;
+• opt out of targeted advertising, the sale of your personal information and certain profiling.
+
+If we turn down your request, you can appeal by replying to our decision. If you remain dissatisfied, you can contact your state’s attorney general.
+
+
+12. Children’s privacy
+
+Our website is not meant for children under 13, or under the age of digital consent in their European country (between 13 and 16), and we do not knowingly collect their personal information.
+
+If you are a parent or guardian and believe your child has given us personal information, please contact us and we will delete it.
+
+
+13. Changes to this policy
+
+We update this policy when our website, the tools we use, our practices or the law change.
+
+When we do, we update the date at the top. If the changes are significant, we will let you know by email.
+
+Where the law requires it, we give you extra notice or ask for your consent before a change applies to you.
+
+
+14. Contact us
+
+If you have questions about this policy or how we handle your personal information, or want to use your privacy rights, you can contact Play Planet:
+
+• By email: tyler_truong@icloud.com
+• By phone: 16892492147
+
+Please do not send us passwords, full card numbers or other confidential information you do not need to share.
