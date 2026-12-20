@@ -18,7 +18,7 @@ find /app/public/meshes -type f \
 
 # gzip web content
 find /app/public -type f \
-    \( -name "*.js" -name "*.cjs" -name "*.js.map" -name "*.html" \) \
+    \( -name "*.js" -o -name "*.cjs" -o -name "*.js.map" -o -name "*.html" \) \
     -exec gzip -9 -k -f {} +
 
 # Start Next.js on internal port 3000
