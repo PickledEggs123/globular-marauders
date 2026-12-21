@@ -101,7 +101,7 @@ AFRAME.registerComponent('ghost-building', {
         if (elapsedTime >= this.data.timeBetweenSpawns) {
             this.startTimer = null;
             const hasWizard = !!NpcGroupDictionary.instance.data.get(this.npcMarkerId)?.wizards.length;
-            let npc = this.data.type === "LUMBERJACK" ? addLumberjackNpc() : null;
+            let npc = this.data.npcType === "LUMBERJACK" ? addLumberjackNpc() : null;
             if (!npc) {
                 npc = this.data.npcType === "WARRIOR" ? hasWizard ? addNpc() : addWizardNpc() : addWizardNpc();
             }

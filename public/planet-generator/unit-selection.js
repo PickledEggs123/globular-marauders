@@ -172,6 +172,7 @@ class NpcGroupDictionary {
             const {
                 knights,
                 wizards,
+                lumberjacks,
             } = value;
             {
                 const idx = knights.indexOf(npc);
@@ -185,8 +186,14 @@ class NpcGroupDictionary {
                     wizards.splice(idx, 1);
                 }
             }
+            {
+                const idx = lumberjacks.indexOf(npc);
+                if (idx >= 0) {
+                    lumberjacks.splice(idx, 1);
+                }
+            }
 
-            if (knights === 0 && wizards === 0) {
+            if (knights === 0 && wizards === 0 && lumberjacks === 0) {
                 removeKeys.push(key);
             }
         });
@@ -199,6 +206,10 @@ class NpcGroupDictionary {
         if (npc.classList.contains("knight")) {
             npc.classList.add(id);
             this.data.get(id).knights.push(npc);
+        }
+        if (npc.classList.contains("lumberjacks")) {
+            npc.classList.add(id);
+            this.data.get(id).lumberjacks.push(npc);
         }
         if (npc.classList.contains("wizard")) {
             npc.classList.add(id);
@@ -214,6 +225,7 @@ class NpcGroupDictionary {
         const id = this.addNpcMarkerData({
             wizards: [],
             knights: [],
+            lumberjacks: [],
         });
         npcs.forEach(n => this.addNpc(id, n));
         return id;
@@ -222,11 +234,13 @@ class NpcGroupDictionary {
         const {
             knights,
             wizards,
+            lumberjacks,
         } = npcs;
         const id = this.generateNewId();
         this.data.set(id, {
             knights,
             wizards,
+            lumberjacks,
         });
         return id;
     }
@@ -234,24 +248,29 @@ class NpcGroupDictionary {
         const {
             knights,
             wizards,
+            lumberjacks,
         } = this.data.get(id);
 
         const aKnights = Math.round(knights.length / 2);
         const bKnights = knights.length - aKnights;
         const aWizards = Math.round(wizards.length / 2);
         const bWizards = wizards.length - aWizards;
+        const aLumberjacks = Math.round(lumberjacks.length / 2);
+        const bLumberjacks = lumberjacks.length - aLumberjacks;
 
-        if ((aWizards === 0) || (bWizards === 0)) {
-            return {
-                success: false,
-            };
-        }
+        // if ((aWizards === 0) || (bWizards === 0)) {
+        //     return {
+        //         success: false,
+        //     };
+        // }
 
         const newKnights = knights.splice(0, bKnights);
         const newWizards = wizards.splice(0, bWizards);
+        const newLumberjacks = wizards.splice(0, bLumberjacks);
         const newId = this.addNpcMarkerData({
             knights: newKnights,
             wizards: newWizards,
+            lumberjacks: newLumberjacks,
         });
         return {
             success: true,
@@ -262,14 +281,17 @@ class NpcGroupDictionary {
         const {
             knights: aKnights,
             wizards: aWizards,
+            lumberjacks: aLumberjacks,
         } = this.data.get(aId);
         const {
             knights: bKnights,
             wizards: bWizards,
+            lumberjacks: bLumberjacks,
         } = this.data.get(bId);
 
         bKnights.push(...aKnights.splice(0, aKnights.length));
         bWizards.push(...aWizards.splice(0, aWizards.length));
+        bLumberjacks.push(...aLumberjacks.splice(0, aLumberjacks.length));
         this.data.delete(aId);
 
         return {

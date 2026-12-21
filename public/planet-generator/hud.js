@@ -4,13 +4,14 @@ AFRAME.registerSystem('active-unit-marker', {
         this.ships = [];
         this.wizards = [];
         this.knights = [];
+        this.lumberjacks = [];
     },
     registerMe: function (el) {
         if (el.className.includes("ship")) {
             this.ships.push(el);
         } else if (el.className.includes("wizard")) {
             this.wizards.push(el);
-        } else if (el.className.includes("raider")) {
+        } else if (el.className.includes("knight")) {
             this.knights.push(el);
         } else if (el.className.includes("lumberjack")) {
             this.lumberjacks.push(el);
@@ -29,7 +30,7 @@ AFRAME.registerSystem('active-unit-marker', {
             if (idx >= 0) {
                 arr.splice(idx, 1);
             }
-        } else if (el.className.includes("raider")) {
+        } else if (el.className.includes("knight")) {
             const arr = this.knights;
             const idx = arr.indexOf(el);
             if (idx >= 0) {
@@ -276,7 +277,6 @@ AFRAME.registerSystem('npc-finder', {
             let filterFunc = x => x && x.components['npc-faction'].data !== "nature" && x.components['npc-faction'].data !== factionName;
             if (isLumberjack) {
                 filterFunc = x => x && x.components['npc-faction'].data === "nature";
-                debugger;
             }
             const filtered = els.filter(filterFunc);
             return filtered.sort((a, b) => {
