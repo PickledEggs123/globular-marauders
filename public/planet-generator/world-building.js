@@ -269,7 +269,7 @@ function addGhostBuilding(position, type) {
                 timeBetweenSpawns: 10
             });
         }
-        if (type === "APOTHECARY2") {
+        if (type === "LUMBERJACK_SHED") {
             rootHouse.setAttribute("ghost-building", {
                 npcType: "LUMBERJACK",
                 maxNpcs: 4,

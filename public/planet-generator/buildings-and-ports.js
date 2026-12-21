@@ -77,12 +77,12 @@ AFRAME.registerComponent('ghost-building', {
             return;
         }
         if (!this.npcMarkerId || !NpcGroupDictionary.instance.data.has(this.npcMarkerId)) {
-            this.npcMarkerId = NpcGroupDictionary.instance.addNpcMarkerData({knights: [], wizards: []});
+            this.npcMarkerId = NpcGroupDictionary.instance.addNpcMarkerData({knights: [], wizards: [], lumberjacks: []});
         }
 
-        const npcElsData = NpcGroupDictionary.instance.data.get(this.npcMarkerId) ?? {wizards: [], knights: []};
+        const npcElsData = NpcGroupDictionary.instance.data.get(this.npcMarkerId) ?? {wizards: [], knights: [], lumberjacks: []};
         const npcEls = [
-            ...(this.data.npcType === "WIZARD" ? npcElsData.wizards : npcElsData.knights),
+            ...(this.data.npcType === "WIZARD" ? npcElsData.wizards : this.data.npcType === "LUMBERJACK" ? npcElsData.lumberjacks : npcElsData.knights),
         ];
 
         if (npcEls.length < this.data.maxNpcs && this.startTimer === null) {

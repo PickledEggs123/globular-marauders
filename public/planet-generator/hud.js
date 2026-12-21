@@ -12,6 +12,8 @@ AFRAME.registerSystem('active-unit-marker', {
             this.wizards.push(el);
         } else if (el.className.includes("raider")) {
             this.knights.push(el);
+        } else if (el.className.includes("lumberjack")) {
+            this.lumberjacks.push(el);
         }
     },
     unregisterMe: function (el) {
@@ -29,6 +31,12 @@ AFRAME.registerSystem('active-unit-marker', {
             }
         } else if (el.className.includes("raider")) {
             const arr = this.knights;
+            const idx = arr.indexOf(el);
+            if (idx >= 0) {
+                arr.splice(idx, 1);
+            }
+        } else if (el.className.includes("lumberjack")) {
+            const arr = this.lumberjacks;
             const idx = arr.indexOf(el);
             if (idx >= 0) {
                 arr.splice(idx, 1);
@@ -117,7 +125,7 @@ AFRAME.registerComponent('coin-purse', {
         const scene = this.el.sceneEl;
         const npcIndicatorId = scene.systems['draw-npc-indicator'].activeNpcIndicator?.groupId ?? "";
         const postfix = this.activeUnit.startsWith("ship") ? ":first-of-type" : `-wizard`;
-        const dd = `${npcIndicatorId ? "." : ""}${npcIndicatorId}${npcIndicatorId ? "." : ""}.${this.activeUnit}${postfix}`;
+        const dd = `${npcIndicatorId ? "." : ""}${npcIndicatorId}.${this.activeUnit}${postfix}`;
         if (dd.startsWith("..")) {
             return dd.replace("..", ".");
         }
@@ -268,6 +276,7 @@ AFRAME.registerSystem('npc-finder', {
             let filterFunc = x => x && x.components['npc-faction'].data !== "nature" && x.components['npc-faction'].data !== factionName;
             if (isLumberjack) {
                 filterFunc = x => x && x.components['npc-faction'].data === "nature";
+                debugger;
             }
             const filtered = els.filter(filterFunc);
             return filtered.sort((a, b) => {

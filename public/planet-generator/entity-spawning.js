@@ -15,7 +15,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         rootGoldCoin.setAttribute("networked-ship-health", "");
         rootGoldCoin.setAttribute("cannonball-collider", "");
         rootGoldCoin.appendChild(dataEl);
-    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "APOTHECARY2" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
         const dataEl = document.createElement("a-entity");
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
@@ -156,7 +156,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
                     ]
                 });
             }
-        } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "APOTHECARY2" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+        } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
             if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
                 NAF.schemas.add({
                     template: `#${templateId}`,
@@ -641,7 +641,7 @@ function addLumberjackNpc() {
     rootNpc.setAttribute("rotation", "0 0 0");
     rootNpc.setAttribute("npc-faction", "player");
     rootNpc.setAttribute("npc-finder", "active: true; lumberjack: true;"); // lumberjack
-    rootNpc.setAttribute("npc-attack", `range: 5; melee: true; charModelId: ARROW`);
+    rootNpc.setAttribute("npc-attack", `range: 20; melee: true; charModelId: ARROW`);
     rootNpc.setAttribute("npc-melee-state", "");
     rootNpc.setAttribute("health", "");
     rootNpc.setAttribute("shadow", "");
@@ -680,6 +680,8 @@ function removeNpcs() {
 
     const arr = (NpcGroupDictionary.instance.data.get(scene.systems['draw-npc-indicator'].activeNpcIndicator?.groupId ?? "")?.knights ?? []);
     const arr2 = (NpcGroupDictionary.instance.data.get(scene.systems['draw-npc-indicator'].activeNpcIndicator?.groupId ?? "")?.wizards ?? []);
+    const arr3 = (NpcGroupDictionary.instance.data.get(scene.systems['draw-npc-indicator'].activeNpcIndicator?.groupId ?? "")?.lumberjacks ?? []);
     arr.forEach(a => a.attachedToParent && scene.removeChild(a));
     arr2.forEach(a => a.attachedToParent && scene.removeChild(a));
+    arr3.forEach(a => a.attachedToParent && scene.removeChild(a));
 }

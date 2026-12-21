@@ -141,7 +141,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
         } else if (this.data.selector === "wall-build") {
             const buildMenuState = document.querySelector("#build-menu-state");
@@ -151,7 +151,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.setAttribute("wall-build", "");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
         } else if (this.data.selector === "blacksmith-build") {
             const buildMenuState = document.querySelector("#build-menu-state");
@@ -161,7 +161,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.setAttribute("blacksmith-build", "");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
         } else if (this.data.selector === "apothecary-build") {
             const buildMenuState = document.querySelector("#build-menu-state");
@@ -171,17 +171,17 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.setAttribute("apothecary-build", "");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
-        } else if (this.data.selector === "apothecary2-build") {
+        } else if (this.data.selector === "lumberjack-shed-build") {
             const buildMenuState = document.querySelector("#build-menu-state");
             buildMenuState.removeAttribute("show-hammer");
             buildMenuState.setAttribute("show-build", "");
             buildMenuState.removeAttribute("wizard-tower-build");
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
-            buildMenuState.removeAttribute("apothecary-build", "");
-            buildMenuState.setAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("apothecary-build");
+            buildMenuState.setAttribute("lumberjack-shed-build", "");
 
         } else if (this.data.selector === "hammer-build") {
             const buildMenuState = document.querySelector("#build-menu-state");
@@ -191,7 +191,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
         } else if (this.data.selector === "split-npcs") {
             const scene = document.querySelector("a-scene");
@@ -221,7 +221,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
             const scene = document.querySelector("a-scene");
             if (ghostBuilding) {
                 scene.removeChild(ghostBuilding);
@@ -242,7 +242,7 @@ AFRAME.registerComponent('select-cannon-side', {
             buildMenuState.removeAttribute("wall-build");
             buildMenuState.removeAttribute("blacksmith-build");
             buildMenuState.removeAttribute("apothecary-build");
-            buildMenuState.removeAttribute("apothecary2-build");
+            buildMenuState.removeAttribute("lumberjack-shed-build");
 
         } else if (this.data.selector === "forward-attack") {
             const selector = `${scene.components['coin-purse'].getUnit()} .wizard-area-of-effect`;

@@ -174,8 +174,8 @@ export const PlanetGenerator = ({children}: {children: React.ReactNode}) => {
         context.gameData = data;
 
         const staticMeshPaths = [
-            "/meshes/Apothecary2.glb",
-            "/meshes/Model_Redo/Warrior/Warrior.glb",
+            "/meshes/LumberjackShed.glb",
+            "/meshes/Model_Redo/Warrior/Lumberjack.glb",
             "/meshes/9pack_files/files/reed_hut_01_export/export/mesh/hut.glb",
             "/meshes/9pack_files/files/reed_hut_02_export/export/mesh/hut.glb",
             "/meshes/9pack_files/files/reed_hut_03_export/export/mesh/hut.glb",
@@ -260,7 +260,7 @@ export const PlanetGenerator = ({children}: {children: React.ReactNode}) => {
             }
 
             const warriorDataUri = gltf[gltf.length - 7] as string;
-            addCharacterModel(iframeRef.current, "APOTHECARY2", new Array(3).fill(gltf[gltf.length - 42] as string).join("|"), true);
+            addCharacterModel(iframeRef.current, "LUMBERJACK_SHED", new Array(3).fill(gltf[gltf.length - 42] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "LUMBERJACK", gltf[gltf.length - 41] as string, true);
             addCharacterModel(iframeRef.current, "TEEPEE0", new Array(3).fill(gltf[gltf.length - 40] as string).join("|"), true);
             addCharacterModel(iframeRef.current, "TEEPEE1", new Array(3).fill(gltf[gltf.length - 39] as string).join("|"), true);
