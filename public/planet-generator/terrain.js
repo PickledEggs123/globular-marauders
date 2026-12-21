@@ -260,7 +260,7 @@ AFRAME.registerComponent('tree-particles', {
                         const entity = document.createElement("a-entity");
                         entity.setAttribute("class", "building-hit-node");
                         entity.setAttribute("npc-faction", particle.components['npc-faction'].data);
-                        entity.setAttribute("npc-finder", "active: false;");
+                        entity.setAttribute("npc-finder", "active: false;"); // building node for tree
                         entity.setAttribute("building-npc-node", "");
                         entity.setAttribute("set-building-id", "");
                         particle.sceneEl.object3D.add(entity.object3D);

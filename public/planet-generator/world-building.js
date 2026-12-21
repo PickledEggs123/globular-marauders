@@ -268,7 +268,15 @@ function addGhostBuilding(position, type) {
                 maxNpcs: 20,
                 timeBetweenSpawns: 10
             });
-        }if (type === "APOTHECARY") {
+        }
+        if (type === "APOTHECARY2") {
+            rootHouse.setAttribute("ghost-building", {
+                npcType: "LUMBERJACK",
+                maxNpcs: 4,
+                timeBetweenSpawns: 10
+            });
+        }
+        if (type === "APOTHECARY") {
             rootHouse.setAttribute("ghost-building", {
                 npcType: "WIZARD",
                 maxNpcs: 4,
@@ -290,7 +298,7 @@ function addWizardNpc() {
     rootNpc.setAttribute("position", "0 0 0");
     rootNpc.setAttribute("rotation", "0 0 0");
     rootNpc.setAttribute("npc-faction", "player");
-    rootNpc.setAttribute("npc-finder", "active: true;");
+    rootNpc.setAttribute("npc-finder", "active: true;"); // wizard attack unit
     rootNpc.setAttribute("npc-attack", `range: 10; charModelId: FIREBALL`);
     rootNpc.setAttribute("health", "health: 1000;");
     rootNpc.setAttribute("wizard-mana", "");

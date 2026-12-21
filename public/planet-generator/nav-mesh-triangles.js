@@ -773,7 +773,7 @@ class NavMeshTriangles {
                 const entity = document.createElement("a-entity");
                 entity.setAttribute("class", "building-hit-node");
                 entity.setAttribute("npc-faction", el.components['npc-faction'].data);
-                entity.setAttribute("npc-finder", "active: false;");
+                entity.setAttribute("npc-finder", "active: false;"); // building node
                 entity.setAttribute("building-npc-node", "");
                 entity.setAttribute("set-building-id", "");
                 el.sceneEl.object3D.add(entity.object3D);

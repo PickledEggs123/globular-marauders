@@ -15,7 +15,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         rootGoldCoin.setAttribute("networked-ship-health", "");
         rootGoldCoin.setAttribute("cannonball-collider", "");
         rootGoldCoin.appendChild(dataEl);
-    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "APOTHECARY2" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
         const dataEl = document.createElement("a-entity");
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
@@ -31,7 +31,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
             });
         }
         rootGoldCoin.setAttribute("npc-faction", "other-players");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // building
         rootGoldCoin.setAttribute("networked-building-health", "");
     }  else if (charModelId === "TREE") {
         const dataEl = document.createElement("a-entity");
@@ -42,7 +42,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         rootGoldCoin.appendChild(dataEl);
         rootGoldCoin.setAttribute("npc-faction", "nature");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // tree
         rootGoldCoin.setAttribute("networked-building-health", "");
     } else {
         getBuildingLodHash(str, 2000, "auto");
@@ -56,17 +56,17 @@ function addTemplate(templateId, charModelId, memberMesh) {
 
     if (charModelId === "SHIP") {
         rootGoldCoin.setAttribute("npc-faction", "other-players");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // ship
     }
 
     if (charModelId === "PIRATE_SHIP") {
         rootGoldCoin.setAttribute("npc-faction", "pirate");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // pirate ship
     }
 
     if (charModelId === "PERSON") {
         rootGoldCoin.setAttribute("npc-faction", "native");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // native
         rootGoldCoin.setAttribute("networked-health", "");
         rootGoldCoin.setAttribute("networked-globe-nav-agent", `active: false; speed: 1;`);
         rootGoldCoin.setAttribute("position", "");
@@ -75,7 +75,13 @@ function addTemplate(templateId, charModelId, memberMesh) {
 
     if (charModelId === "WARRIOR" || charModelId === "WIZARD") {
         rootGoldCoin.setAttribute("npc-faction", "other-players");
-        rootGoldCoin.setAttribute("npc-finder", "active: false;");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // attack units
+        rootGoldCoin.setAttribute("networked-health", "");
+    }
+
+    if (charModelId === "LUMBERJACK") {
+        rootGoldCoin.setAttribute("npc-faction", "other-players");
+        rootGoldCoin.setAttribute("npc-finder", "active: false; lumberjack: true;"); // lumberjack
         rootGoldCoin.setAttribute("networked-health", "");
     }
 
@@ -150,7 +156,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
                     ]
                 });
             }
-        } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+        } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "APOTHECARY2" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
             if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
                 NAF.schemas.add({
                     template: `#${templateId}`,
@@ -427,7 +433,7 @@ function addWalkingNpc(buildingId, buildingEl, destinationEl, startTime) {
     rootNpc.setAttribute("rotation", "0 0 0");
     rootNpc.setAttribute("npc-agent", `building: #${buildingId}`);
     rootNpc.setAttribute("npc-faction", "native");
-    rootNpc.setAttribute("npc-finder", "active: false;");
+    rootNpc.setAttribute("npc-finder", "active: false;"); // native
     rootNpc.setAttribute("health", "");
     rootNpc.setAttribute("spawn-gold", "");
     rootNpc.setAttribute("networked-globe-nav-agent", {active: false});
@@ -590,7 +596,7 @@ function addNpc() {
     rootNpc.setAttribute("position", "0 0 0");
     rootNpc.setAttribute("rotation", "0 0 0");
     rootNpc.setAttribute("npc-faction", "player");
-    rootNpc.setAttribute("npc-finder", "active: true;");
+    rootNpc.setAttribute("npc-finder", "active: true;"); // attack npc
     rootNpc.setAttribute("npc-attack", `range: 5; melee: true; charModelId: ARROW`);
     rootNpc.setAttribute("npc-melee-state", "");
     rootNpc.setAttribute("health", "");
@@ -604,6 +610,50 @@ function addNpc() {
         getBuildingLodHash(str, 1000, "auto");
         rootNpc.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootNpc.setAttribute("networked", "template: #warrior-template; attachTemplateToLocal: false;");
+    } else {
+        const modelNpc = document.createElement("a-sphere");
+        modelNpc.setAttribute("scale", "0.1 0.1 0.1");
+        modelNpc.setAttribute("position", "0 0 0");
+        rootNpc.appendChild(modelNpc);
+    }
+
+    const positionCenterNpc = document.createElement("a-entity");
+    positionCenterNpc.setAttribute("position", "0 0 -5");
+    rootNpc.appendChild(positionCenterNpc);
+
+    const positionNpc = document.createElement("a-entity");
+    positionNpc.setAttribute("class", `${scene.components['coin-purse'].activeUnit}-position`);
+    positionNpc.setAttribute("update-npc-position-entity", "");
+    positionCenterNpc.appendChild(positionNpc);
+
+    scene.appendChild(rootNpc);
+
+    return rootNpc;
+}
+
+function addLumberjackNpc() {
+    const scene = document.querySelector("a-scene");
+
+    const rootNpc = document.createElement("a-entity");
+    rootNpc.setAttribute("class", `${scene.components['coin-purse'].activeUnit} lumberjack`);
+    rootNpc.setAttribute("globe-nav-agent", "");
+    rootNpc.setAttribute("position", "0 0 0");
+    rootNpc.setAttribute("rotation", "0 0 0");
+    rootNpc.setAttribute("npc-faction", "player");
+    rootNpc.setAttribute("npc-finder", "active: true; lumberjack: true;"); // lumberjack
+    rootNpc.setAttribute("npc-attack", `range: 5; melee: true; charModelId: ARROW`);
+    rootNpc.setAttribute("npc-melee-state", "");
+    rootNpc.setAttribute("health", "");
+    rootNpc.setAttribute("shadow", "");
+    rootNpc.setAttribute("hide-trees-from-camera", "");
+    rootNpc.setAttribute("active-unit-marker", "");
+    rootNpc.setAttribute("globe-nav-agent", "active: false");
+
+    if (characterModels.has("LUMBERJACK")) {
+        const str = characterModels.get("LUMBERJACK");
+        getBuildingLodHash(str, 1000, "auto");
+        rootNpc.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
+        rootNpc.setAttribute("networked", "template: #lumberjack-template; attachTemplateToLocal: false;");
     } else {
         const modelNpc = document.createElement("a-sphere");
         modelNpc.setAttribute("scale", "0.1 0.1 0.1");

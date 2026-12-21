@@ -254,6 +254,7 @@ AFRAME.registerSystem('npc-finder', {
     },
     findNpc: function (checkingNpc) {
         const factionName = checkingNpc.components['npc-faction'].data;
+        const isLumberjack = checkingNpc.components['npc-finder'].data.lumberjack;
         const position = new THREE.Vector3().copy(checkingNpc.object3D.position);
         const radius = 20;
         const group = this.el.sceneEl.systems['globe-nav'].getGroup(position);
@@ -264,7 +265,11 @@ AFRAME.registerSystem('npc-finder', {
                 const dist = position.distanceTo(pos);
                 return dist <= radius;
             });
-            const filtered = els.filter(x => x && x.components['npc-faction'].data !== factionName);
+            let filterFunc = x => x && x.components['npc-faction'].data !== "nature" && x.components['npc-faction'].data !== factionName;
+            if (isLumberjack) {
+                filterFunc = x => x && x.components['npc-faction'].data === "nature";
+            }
+            const filtered = els.filter(filterFunc);
             return filtered.sort((a, b) => {
                 const distA = new THREE.Vector3().copy(a.object3D.position).distanceTo(position);
                 const distB = new THREE.Vector3().copy(b.object3D.position).distanceTo(position);
@@ -278,6 +283,7 @@ AFRAME.registerSystem('npc-finder', {
 AFRAME.registerComponent('npc-finder', {
     schema: {
         active: {type: 'boolean', default: false},
+        lumberjack: {type: 'boolean', default: false},
     },
     init: function () {
         this.system = this.el.sceneEl.systems['npc-finder'];

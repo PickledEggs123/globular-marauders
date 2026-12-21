@@ -577,6 +577,9 @@ AFRAME.registerComponent('go-on-land', {
                     if (buildMenuState.hasAttribute("apothecary-build")) {
                         addGhostBuilding(destination1.clone(), "APOTHECARY");
                     }
+                    if (buildMenuState.hasAttribute("apothecary2-build")) {
+                        addGhostBuilding(destination1.clone(), "APOTHECARY2");
+                    }
                 }
             }, "go-on-land");
         };
