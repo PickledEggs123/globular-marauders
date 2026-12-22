@@ -345,7 +345,7 @@ AFRAME.registerComponent('draw-npc-indicator', {
             data.addEventListener("model-loaded", buildBoundsTree);
             entity.appendChild(data);
             entity.setAttribute("ui-clicked", "");
-            entity.addEventListener("click", () => {
+            const clickFunc = () => {
                 if (!this.data.isSpawn) {
                     const activeNpcsId = this.el.sceneEl.systems['draw-npc-indicator'].activeNpcIndicator?.groupId;
                     scene.systems['draw-npc-indicator'].setActiveNpcIndicator(this);
@@ -384,7 +384,9 @@ AFRAME.registerComponent('draw-npc-indicator', {
                     const groupId = this.groupId;
                     scene.setAttribute(`draw-npc-indicator__${groupId}`, "isSpawn: false;");
                 }
-            });
+            };
+            entity.addEventListener("click", clickFunc);
+            entity.addEventListener("npc-switch", clickFunc);
             entity.object3D.position.copy(p.clone().normalize().setLength(p.clone().length() + 1));
             entity.object3D.up = p.clone().normalize();
             this.currentIndicator = entity;
@@ -548,7 +550,9 @@ AFRAME.registerComponent('go-on-land', {
 
                 const destination1 = intersection.point.clone();
 
-                if ((e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1) {
+                const isGamepadLeft = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1;
+                const isMouseLeft = (e?.detail?.detail?.mouseEvent ?? e?.detail?.mouseEvent)?.button === 2;
+                if (isGamepadLeft || isMouseLeft) {
                     const c = new THREE.Vector3();
                     const forward = new THREE.Vector3();
                     this.el.sceneEl.camera.getWorldPosition(c);
@@ -678,7 +682,9 @@ AFRAME.registerComponent('go-to-sea', {
 
                 const destination1 = intersection.point.clone();
 
-                if ((e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1) {
+                const isGamepadLeft = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1;
+                const isMouseLeft = (e?.detail?.detail?.mouseEvent ?? e?.detail?.mouseEvent)?.button === 2;
+                if (isGamepadLeft || isMouseLeft) {
                     const c = new THREE.Vector3();
                     const forward = new THREE.Vector3();
                     this.el.sceneEl.camera.getWorldPosition(c);
