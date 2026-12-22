@@ -548,6 +548,27 @@ AFRAME.registerComponent('go-on-land', {
 
                 const destination1 = intersection.point.clone();
 
+                if ((e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1) {
+                    const c = new THREE.Vector3();
+                    const forward = new THREE.Vector3();
+                    this.el.sceneEl.camera.getWorldPosition(c);
+                    this.el.sceneEl.camera.getWorldDirection(forward);
+                    forward.normalize();
+                    const npcMarkers = this.el.sceneEl.systems['draw-npc-indicator'].npcIndicatorGroups;
+                    const arr = npcMarkers.map(x => {
+                        const pos = x.currentIndicator.object3D.getWorldPosition(new THREE.Vector3());
+                        const diff = pos.sub(c.clone());
+                        diff.normalize();
+                        const angle = diff.dot(forward.clone());
+                        return [x, angle];
+                    });
+                    const bestMatch = arr.reduce((acc, x) => x[1] > acc[1] ? x : acc, [null, -1])[0];
+                    if (bestMatch) {
+                        this.el.sceneEl.systems['draw-npc-indicator'].setActiveNpcIndicator(bestMatch);
+                    }
+                    return;
+                }
+
                 const ships = activeUnitMarker.ships;
                 ships.forEach((ship) => {
                     ship.setAttribute("globe-ship-controls", {enabled: false});
@@ -609,6 +630,7 @@ AFRAME.registerComponent('go-on-land', {
         this.el.addEventListener('click', this.fn);
         this.el.addEventListener('mousedown', this.fn);
         this.el.addEventListener('npc-trigger', this.fn);
+        this.el.addEventListener('npc-switch', this.fn);
     },
     walkToDestination: function (destination1, active, wizardWalk, groupId) {
         const scene = this.el.sceneEl;
@@ -655,6 +677,27 @@ AFRAME.registerComponent('go-to-sea', {
                 }
 
                 const destination1 = intersection.point.clone();
+
+                if ((e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1) {
+                    const c = new THREE.Vector3();
+                    const forward = new THREE.Vector3();
+                    this.el.sceneEl.camera.getWorldPosition(c);
+                    this.el.sceneEl.camera.getWorldDirection(forward);
+                    forward.normalize();
+                    const npcMarkers = this.el.sceneEl.systems['draw-npc-indicator'].npcIndicatorGroups;
+                    const arr = npcMarkers.map(x => {
+                        const pos = x.currentIndicator.object3D.getWorldPosition(new THREE.Vector3());
+                        const diff = pos.sub(c.clone());
+                        diff.normalize();
+                        const angle = diff.dot(forward.clone());
+                        return [x, angle];
+                    });
+                    const bestMatch = arr.reduce((acc, x) => x[1] > acc[1] ? x : acc, [null, -1])[0];
+                    if (bestMatch) {
+                        this.el.sceneEl.systems['draw-npc-indicator'].setActiveNpcIndicator(bestMatch);
+                    }
+                    return;
+                }
 
                 const scene = document.querySelector("a-scene");
                 scene.components['coin-purse'].setUnit(inverseUnitMap.get(scene.components['coin-purse'].activeUnit));
@@ -706,5 +749,6 @@ AFRAME.registerComponent('go-to-sea', {
         this.el.addEventListener('click', this.fn);
         this.el.addEventListener('mousedown', this.fn);
         this.el.addEventListener('npc-trigger', this.fn);
+        this.el.addEventListener('npc-switch', this.fn);
     }
 });

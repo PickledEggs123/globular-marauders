@@ -303,6 +303,7 @@ AFRAME.registerComponent('align-with-gamepad', {
             default: "",
         },
     },
+    multiple: true,
     init: function () {
         this.onKeyDown = bind(this.onKeyDown, this);
         this.onKeyUp = bind(this.onKeyUp, this);
@@ -317,13 +318,14 @@ AFRAME.registerComponent('align-with-gamepad', {
 
         if (event.detail.index === GamepadButton[this.data.key] && this.el.object3D.visible) {
             const c = el.components['switch-to-land-camera'];
-            const cursor = el.components['cursor'];
             const selectCannonSide = el.components['select-cannon-side'];
             if (c && c.onMouseClick) {
                 c.onMouseClick(event);
             } else {
-                if (cursor) {
+                if (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.R_SHOULDER_1) {
                     el.emit("npc-trigger", event);
+                } else if (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.L_SHOULDER_1) {
+                    el.emit("npc-switch", event);
                 } else if (selectCannonSide) {
                     el.click();
                 } else {

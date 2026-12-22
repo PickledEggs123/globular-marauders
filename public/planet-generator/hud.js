@@ -637,25 +637,58 @@ AFRAME.registerComponent('ui-clicked', {
             } else if (typeof TouchEvent !== 'undefined' &&
                 originalEvent instanceof TouchEvent) {
                 detail.touchEvent = originalEvent;
+            } else if (typeof GamepadButtonEvent !== 'undefined' &&
+                originalEvent instanceof GamepadButtonEvent) {
+                detail.gamepadEvent = originalEvent;
             }
         }
 
         intersection = this.intersections[0] || null;
         this.eventDetail.intersectedEl = intersectedEl;
         this.eventDetail.intersection = intersection;
-        addOriginalEvent(this.eventDetail, originalEvent);
+        addOriginalEvent(this.eventDetail, originalEvent?.detail ?? originalEvent);
         // el.emit(evtName, this.eventDetail);
 
         if (!intersectedEl) { return; }
 
         this.intersectedEventDetail.intersection = intersection;
-        addOriginalEvent(this.intersectedEventDetail, originalEvent);
+        addOriginalEvent(this.intersectedEventDetail, originalEvent?.detail ?? originalEvent);
         ClickManager.addToQueue(() => {
                 intersectedEl.object.el.emit(evtName, this.intersectedEventDetail);
             }, "ui-clicked"
         );
     }
 });
+
+AFRAME.components.cursor.Component.prototype.twoWayEmit = function (evtName, originalEvent) {
+    var el = this.el;
+    var intersectedEl = this.intersectedEl;
+    var intersection;
+
+    function addOriginalEvent (detail, evt) {
+        if (originalEvent instanceof MouseEvent) {
+            detail.mouseEvent = originalEvent;
+        } else if (typeof TouchEvent !== 'undefined' &&
+            originalEvent instanceof TouchEvent) {
+            detail.touchEvent = originalEvent;
+        } else if (typeof GamepadButtonEvent !== 'undefined' &&
+            (originalEvent?.detail?.detail ?? originalEvent?.detail ?? originalEvent) instanceof GamepadButtonEvent) {
+            detail.gamepadEvent = originalEvent?.detail?.detail ?? originalEvent?.detail ?? originalEvent;
+        }
+    }
+
+    intersection = this.el.components.raycaster.getIntersection(intersectedEl);
+    this.eventDetail.intersectedEl = intersectedEl;
+    this.eventDetail.intersection = intersection;
+    addOriginalEvent(this.eventDetail, originalEvent);
+    el.emit(evtName, this.eventDetail);
+
+    if (!intersectedEl) { return; }
+
+    this.intersectedEventDetail.intersection = intersection;
+    addOriginalEvent(this.intersectedEventDetail, originalEvent);
+    intersectedEl.emit(evtName, this.intersectedEventDetail);
+}
 
 const clickQueue = [];
 const ClickManager = {

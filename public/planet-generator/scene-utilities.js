@@ -432,34 +432,39 @@ AFRAME.registerComponent('cursor-updater', {
                     document.querySelector("#left-cannon-fire"),
                     document.querySelector("#right-cannon-fire"),
                     document.querySelector("#none-cannon-fire"),
+                    document.querySelector("#switch-unit-marker"),
                 ].filter(x => !!x);
                 arr.forEach(x => {
                     x.setAttribute("align-with-gamepad", {enabled: false});
                 });
 
                 document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: true});
+                document.querySelector("[camera]").setAttribute("align-with-gamepad__switch", {enabled: true});
 
-                e.detail.intersectedEl.emit("npc-trigger", e);
+                e.detail.intersectedEl.emit(e.type, e);
 
             } else if (goToSea) {
                 document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: true});
+                document.querySelector("[camera]").setAttribute("align-with-gamepad__switch", {enabled: true});
 
                 const arr = [
                     document.querySelector("#left-cannon-fire"),
                     document.querySelector("#right-cannon-fire"),
                     document.querySelector("#none-cannon-fire"),
+                    document.querySelector("#switch-unit-marker"),
                 ].filter(x => !!x);
                 arr.forEach(x => {
                     x.setAttribute("align-with-gamepad", {enabled: true});
                 });
 
-                e.detail.intersectedEl.emit("npc-trigger", e);
+                e.detail.intersectedEl.emit(e.type, e);
             }
         };
         this.fn = debounce(this.fn, 100, true);
         this.el.addEventListener('click', this.fn);
         this.el.addEventListener('mousedown', this.fn);
         this.el.addEventListener('npc-trigger', this.fn);
+        this.el.addEventListener('npc-switch', this.fn);
     },
     remove: function () {
     },
