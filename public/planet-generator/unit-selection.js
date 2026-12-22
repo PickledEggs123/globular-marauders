@@ -386,6 +386,7 @@ AFRAME.registerComponent('draw-npc-indicator', {
                 }
             };
             entity.addEventListener("click", clickFunc);
+            entity.addEventListener("npc-trigger", clickFunc);
             entity.addEventListener("npc-switch", clickFunc);
             entity.object3D.position.copy(p.clone().normalize().setLength(p.clone().length() + 1));
             entity.object3D.up = p.clone().normalize();
@@ -560,7 +561,12 @@ AFRAME.registerComponent('go-on-land', {
                     forward.normalize();
                     const npcMarkers = this.el.sceneEl.systems['draw-npc-indicator'].npcIndicatorGroups;
                     const arr = npcMarkers.map(x => {
-                        const pos = x.currentIndicator.object3D.getWorldPosition(new THREE.Vector3());
+                        const pos = new THREE.Vector3();
+                        const xObj = x.currentIndicator?.object3D;
+                        if (!xObj) {
+                            return [null, -1];
+                        }
+                        xObj.getWorldPosition(pos);
                         const diff = pos.sub(c.clone());
                         diff.normalize();
                         const angle = diff.dot(forward.clone());
@@ -568,7 +574,7 @@ AFRAME.registerComponent('go-on-land', {
                     });
                     const bestMatch = arr.reduce((acc, x) => x[1] > acc[1] ? x : acc, [null, -1])[0];
                     if (bestMatch) {
-                        this.el.sceneEl.systems['draw-npc-indicator'].setActiveNpcIndicator(bestMatch);
+                        bestMatch.dataEntity.emit(e.type, e);
                     }
                     return;
                 }
@@ -692,7 +698,12 @@ AFRAME.registerComponent('go-to-sea', {
                     forward.normalize();
                     const npcMarkers = this.el.sceneEl.systems['draw-npc-indicator'].npcIndicatorGroups;
                     const arr = npcMarkers.map(x => {
-                        const pos = x.currentIndicator.object3D.getWorldPosition(new THREE.Vector3());
+                        const pos = new THREE.Vector3();
+                        const xObj = x.currentIndicator?.object3D;
+                        if (!xObj) {
+                            return [null, -1];
+                        }
+                        xObj.getWorldPosition(pos);
                         const diff = pos.sub(c.clone());
                         diff.normalize();
                         const angle = diff.dot(forward.clone());
@@ -700,7 +711,7 @@ AFRAME.registerComponent('go-to-sea', {
                     });
                     const bestMatch = arr.reduce((acc, x) => x[1] > acc[1] ? x : acc, [null, -1])[0];
                     if (bestMatch) {
-                        this.el.sceneEl.systems['draw-npc-indicator'].setActiveNpcIndicator(bestMatch);
+                        bestMatch.dataEntity.emit(e.type, e);
                     }
                     return;
                 }

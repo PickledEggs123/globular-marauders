@@ -441,7 +441,17 @@ AFRAME.registerComponent('cursor-updater', {
                 document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: true});
                 document.querySelector("[camera]").setAttribute("align-with-gamepad__switch", {enabled: true});
 
-                e.detail.intersectedEl.emit(e.type, e);
+                const isGamepadLeft = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1;
+                const isMouseLeft = (e?.detail?.detail?.mouseEvent ?? e?.detail?.mouseEvent)?.button === 2;
+                const isGamepadRight = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.R_SHOULDER_1;
+                let eType = e.type;
+                if (isGamepadLeft || isMouseLeft) {
+                    eType = "npc-switch";
+                }
+                if (isGamepadRight) {
+                    eType = "npc-trigger";
+                }
+                e.detail.intersectedEl.emit(eType, e);
 
             } else if (goToSea) {
                 document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: true});
@@ -457,7 +467,17 @@ AFRAME.registerComponent('cursor-updater', {
                     x.setAttribute("align-with-gamepad", {enabled: true});
                 });
 
-                e.detail.intersectedEl.emit(e.type, e);
+                const isGamepadLeft = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.L_SHOULDER_1;
+                const isMouseLeft = (e?.detail?.detail?.mouseEvent ?? e?.detail?.mouseEvent)?.button === 2;
+                const isGamepadRight = (e?.detail?.detail?.gamepadEvent ?? e?.detail?.gamepadEvent)?.index === GamepadButton.R_SHOULDER_1;
+                let eType = e.type;
+                if (isGamepadLeft || isMouseLeft) {
+                    eType = "npc-switch";
+                }
+                if (isGamepadRight) {
+                    eType = "npc-trigger";
+                }
+                e.detail.intersectedEl.emit(eType, e);
             }
         };
         this.fn = debounce(this.fn, 100, true);

@@ -324,7 +324,10 @@ AFRAME.registerComponent('align-with-gamepad', {
             } else {
                 if (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.R_SHOULDER_1) {
                     el.emit("npc-trigger", event);
-                } else if (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.L_SHOULDER_1) {
+                } else if (
+                    (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.L_SHOULDER_1) ||
+                    (event.detail instanceof MouseEvent && event.detail.button === 2)
+                ) {
                     el.emit("npc-switch", event);
                 } else if (selectCannonSide) {
                     el.click();
