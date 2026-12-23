@@ -207,7 +207,7 @@ class NpcGroupDictionary {
             npc.classList.add(id);
             this.data.get(id).knights.push(npc);
         }
-        if (npc.classList.contains("lumberjacks")) {
+        if (npc.classList.contains("lumberjack")) {
             npc.classList.add(id);
             this.data.get(id).lumberjacks.push(npc);
         }
