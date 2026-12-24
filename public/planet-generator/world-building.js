@@ -458,6 +458,8 @@ const houseList = [];
 function spawnHouses() {
     console.log("SPAWNING HOUSES");
 
+    const sceneEl = document.querySelector("a-scene");
+
     for (const house of houseList) {
         const {
             type, point, lookAt
@@ -476,10 +478,14 @@ function spawnHouses() {
             continue;
         }
 
+        let buildingType = type.toString().toLowerCase();
+        if (buildingType.startsWith("teepee")) {
+            buildingType = "house";
+        }
         const rootHouse = document.createElement("a-entity");
         rootHouse.setAttribute("class", "house");
         rootHouse.setAttribute("position", `${point[0]} ${point[1]} ${point[2]}`);
-        rootHouse.setAttribute("building", type.toString().toLowerCase());
+        rootHouse.setAttribute("building", buildingType);
         rootHouse.setAttribute("npc-faction", "native");
         rootHouse.setAttribute("building-health", "");
         rootHouse.setAttribute("building-death", "");
@@ -511,6 +517,17 @@ function spawnHouses() {
             rootModel.setAttribute("scale", "0.1 0.1 0.1");
             rootModel.setAttribute("rotation", "90 0 0");
             rootModel.setAttribute("position", "0 -1.35 -0.5");
+
+            const entity = document.createElement("a-entity");
+            entity.setAttribute("class", "building-hit-node");
+            entity.setAttribute("npc-faction", rootHouse.components['npc-faction'].data);
+            entity.setAttribute("npc-finder", "active: false;"); // building node
+            entity.setAttribute("building-npc-node", "");
+            entity.setAttribute("set-building-id", "");
+            sceneEl.object3D.add(entity.object3D);
+            entity.object3D.position.copy(new THREE.Vector3(point[0], point[1], point[2]));
+            sceneEl.object3D.remove(entity.object3D);
+            rootHouse.appendChild(entity);
         } else {
             rootModel.setAttribute("scale", "1 1 1");
             rootModel.setAttribute("rotation", "90 0 0");
