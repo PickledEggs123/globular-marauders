@@ -1,0 +1,1878 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="7456" viewBox="0 0 1160 7456" role="img" aria-labelledby="title description">
+<title id="title">Play Planet — A-Frame component events</title>
+<desc id="description">Directed event routes for the planet-generator scene and shared spherical controls. Each row connects emitters on the left to listeners on the right through a named event and its target. Library internals and direct method calls are not event routes.</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536c7b"/></marker></defs>
+<style>
+text { font-family:system-ui,sans-serif;fill:#18374c } .actor,.label,.number { font-family:Consolas,monospace;font-size:15px }
+.label,.target { text-anchor:middle } .label { font-weight:bold } .target { font-size:13px;fill:#425767 }
+.section { fill:white;font-size:21px;font-weight:600 } .number { fill:#a5e5da } .wire { fill:none;stroke:#536c7b;stroke-width:1.5 }
+.component rect { fill:#e6f2fd;stroke:#6696ba } .runtime rect { fill:#f0f1f5;stroke:#8894a4 } .hook rect { fill:#e6f5ef;stroke:#6c9f8c }
+.open rect { fill:#fff6dd;stroke:#a37a22;stroke-dasharray:4 3 } .event { fill:#fcfdfd;stroke:#aabfc8 } .channel { fill:#f5efff;stroke:#9275a7;stroke-dasharray:5 3 }
+</style>
+<rect width="1160" height="7456" fill="white"/>
+<text x="32" y="29" font-size="13" letter-spacing="2" font-weight="bold">PLAY PLANET  /  SCENE REFERENCE</text>
+<text x="32" y="72" font-size="36" font-weight="bold">A-Frame component events</text>
+<text x="32" y="101" font-size="16">Follow a row left to right. Branches show possible recipients on the stated target, not delivery to every instance.</text>
+<text x="32" y="124" font-size="14">Game scripts, shared controls and their runtime boundaries. Direct calls, attribute updates and library-internal traffic are excluded.</text>
+<g class="component"><rect x="32" y="142" width="132" height="25" rx="4"/><text x="43" y="160" class="key">Component</text></g>
+<g class="runtime"><rect x="176" y="142" width="178" height="25" rx="4"/><text x="187" y="160" class="key">Runtime / device</text></g>
+<g class="hook"><rect x="366" y="142" width="142" height="25" rx="4"/><text x="377" y="160" class="key">Game callback</text></g>
+<g class="open"><rect x="520" y="142" width="172" height="25" rx="4"/><text x="531" y="160" class="key">Unpaired endpoint</text></g>
+<rect class="channel" x="704" y="142" width="194" height="25" rx="4"/><text x="715" y="160" class="key">Network data channel</text>
+<g font-size="13" font-weight="bold" letter-spacing="1.5"><text x="32" y="202" class="">EMITTER</text><text x="493" y="202" class="">EVENT  /  TARGET</text><text x="834" y="202" class="">LISTENER</text></g>
+<g><rect x="20" y="218" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="245" class="number">01</text>
+<text x="82" y="246" class="section">Controls and picking</text>
+</g>
+<g class="route"><title>globe-keyboard-controls, globe-nipple-controls, globe-gamepad-controls → MOVE, ROTATE → globe-movement-controls, globe-ship-controls. Rig entity; movement listens on the scene, ship controls on window (bubbling)</title>
+<path class="wire" d="M355 299v64"/>
+<path class="wire" d="M326 299H355"/>
+<g class="component"><title>public/spherical-look-controls.js:262</title>
+<rect x="32" y="286" width="294" height="26" rx="5"/>
+<text x="44" y="304" class="actor">globe-keyboard-controls</text>
+</g>
+<path class="wire" d="M326 331H355"/>
+<g class="component"><title>public/spherical-look-controls.js:372</title>
+<rect x="32" y="318" width="294" height="26" rx="5"/>
+<text x="44" y="336" class="actor">globe-nipple-controls</text>
+</g>
+<path class="wire" d="M326 363H355"/>
+<g class="component"><title>public/spherical-look-controls.js:649</title>
+<rect x="32" y="350" width="294" height="26" rx="5"/>
+<text x="44" y="368" class="actor">globe-gamepad-controls</text>
+</g>
+<path class="wire" d="M805 315v32"/>
+<path class="wire" d="M805 315H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:13</title>
+<rect x="834" y="302" width="294" height="26" rx="5"/>
+<text x="846" y="320" class="actor">globe-movement-controls</text>
+</g>
+<path class="wire" d="M805 347H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="834" y="334" width="294" height="26" rx="5"/>
+<text x="846" y="352" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M355 331H381" marker-end="url(#arrow)"/><path class="wire" d="M777 331H805"/>
+<rect class="event" x="383" y="290" width="394" height="82" rx="8"/>
+<text x="580" y="310" class="label">MOVE</text>
+<text x="580" y="329" class="label">ROTATE</text>
+<text x="580" y="346" class="target">Rig entity; movement listens on the scene, ship</text>
+<text x="580" y="362" class="target">controls on window (bubbling)</text>
+</g>
+<g class="route"><title>globe-gamepad-controls → gamepadbuttondown, gamepadbuttonup → dpad-gamepad, align-with-gamepad. Rig entity → window; button state changes</title>
+<path class="wire" d="M355 426v0"/>
+<path class="wire" d="M326 426H355"/>
+<g class="component"><title>public/spherical-look-controls.js:649</title>
+<rect x="32" y="413" width="294" height="26" rx="5"/>
+<text x="44" y="431" class="actor">globe-gamepad-controls</text>
+</g>
+<path class="wire" d="M805 410v32"/>
+<path class="wire" d="M805 410H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:207</title>
+<rect x="834" y="397" width="294" height="26" rx="5"/>
+<text x="846" y="415" class="actor">dpad-gamepad</text>
+</g>
+<path class="wire" d="M805 442H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:295</title>
+<rect x="834" y="429" width="294" height="26" rx="5"/>
+<text x="846" y="447" class="actor">align-with-gamepad</text>
+</g>
+<path class="wire" d="M355 426H381" marker-end="url(#arrow)"/><path class="wire" d="M777 426H805"/>
+<rect class="event" x="383" y="393" width="394" height="66" rx="8"/>
+<text x="580" y="413" class="label">gamepadbuttondown</text>
+<text x="580" y="432" class="label">gamepadbuttonup</text>
+<text x="580" y="449" class="target">Rig entity → window; button state changes</text>
+</g>
+<g class="route"><title>globe-gamepad-controls → gamepadbuttondown:&lt;index&gt;, gamepadbuttonup:&lt;index&gt; → No game listener. Rig entity; button-specific variants</title>
+<path class="wire" d="M355 506v0"/>
+<path class="wire" d="M326 506H355"/>
+<g class="component"><title>public/spherical-look-controls.js:649</title>
+<rect x="32" y="493" width="294" height="26" rx="5"/>
+<text x="44" y="511" class="actor">globe-gamepad-controls</text>
+</g>
+<path class="wire" d="M805 506v0"/>
+<path class="wire" d="M805 506H832" marker-end="url(#arrow)"/>
+<g class="open"><title>No game listener</title>
+<rect x="834" y="493" width="294" height="26" rx="5"/>
+<text x="846" y="511" class="actor">No game listener</text>
+</g>
+<path class="wire" d="M355 506H381" marker-end="url(#arrow)"/><path class="wire" d="M777 506H805"/>
+<rect class="event" x="383" y="473" width="394" height="66" rx="8"/>
+<text x="580" y="493" class="label">gamepadbuttondown:&lt;index&gt;</text>
+<text x="580" y="512" class="label">gamepadbuttonup:&lt;index&gt;</text>
+<text x="580" y="529" class="target">Rig entity; button-specific variants</text>
+</g>
+<g class="route"><title>align-with-gamepad → npc-trigger, npc-switch → cursor, cursor-updater. Camera entity or a HUD child; cursor.downEvents maps these to a press</title>
+<path class="wire" d="M355 594v0"/>
+<path class="wire" d="M326 594H355"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:295</title>
+<rect x="32" y="581" width="294" height="26" rx="5"/>
+<text x="44" y="599" class="actor">align-with-gamepad</text>
+</g>
+<path class="wire" d="M805 578v32"/>
+<path class="wire" d="M805 578H832" marker-end="url(#arrow)"/>
+<g class="runtime"><title>cursor</title>
+<rect x="834" y="565" width="294" height="26" rx="5"/>
+<text x="846" y="583" class="actor">cursor</text>
+</g>
+<path class="wire" d="M805 610H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/scene-utilities.js:423</title>
+<rect x="834" y="597" width="294" height="26" rx="5"/>
+<text x="846" y="615" class="actor">cursor-updater</text>
+</g>
+<path class="wire" d="M355 594H381" marker-end="url(#arrow)"/><path class="wire" d="M777 594H805"/>
+<rect class="event" x="383" y="553" width="394" height="82" rx="8"/>
+<text x="580" y="573" class="label">npc-trigger</text>
+<text x="580" y="592" class="label">npc-switch</text>
+<text x="580" y="609" class="target">Camera entity or a HUD child; cursor.downEvents maps</text>
+<text x="580" y="625" class="target">these to a press</text>
+</g>
+<g class="route"><title>cursor → click, mousedown → cursor-updater. Cursor entity; patched twoWayEmit includes intersectedEl in the detail</title>
+<path class="wire" d="M355 690v0"/>
+<path class="wire" d="M326 690H355"/>
+<g class="runtime"><title>cursor</title>
+<rect x="32" y="677" width="294" height="26" rx="5"/>
+<text x="44" y="695" class="actor">cursor</text>
+</g>
+<path class="wire" d="M805 690v0"/>
+<path class="wire" d="M805 690H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/scene-utilities.js:423</title>
+<rect x="834" y="677" width="294" height="26" rx="5"/>
+<text x="846" y="695" class="actor">cursor-updater</text>
+</g>
+<path class="wire" d="M355 690H381" marker-end="url(#arrow)"/><path class="wire" d="M777 690H805"/>
+<rect class="event" x="383" y="649" width="394" height="82" rx="8"/>
+<text x="580" y="669" class="label">click</text>
+<text x="580" y="688" class="label">mousedown</text>
+<text x="580" y="705" class="target">Cursor entity; patched twoWayEmit includes</text>
+<text x="580" y="721" class="target">intersectedEl in the detail</text>
+</g>
+<g class="route"><title>cursor → click, mousedown → go-on-land, go-to-sea. Also emitted on the intersected land or sea entity, if present</title>
+<path class="wire" d="M355 786v0"/>
+<path class="wire" d="M326 786H355"/>
+<g class="runtime"><title>cursor</title>
+<rect x="32" y="773" width="294" height="26" rx="5"/>
+<text x="44" y="791" class="actor">cursor</text>
+</g>
+<path class="wire" d="M805 770v32"/>
+<path class="wire" d="M805 770H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="834" y="757" width="294" height="26" rx="5"/>
+<text x="846" y="775" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M805 802H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="834" y="789" width="294" height="26" rx="5"/>
+<text x="846" y="807" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M355 786H381" marker-end="url(#arrow)"/><path class="wire" d="M777 786H805"/>
+<rect class="event" x="383" y="745" width="394" height="82" rx="8"/>
+<text x="580" y="765" class="label">click</text>
+<text x="580" y="784" class="label">mousedown</text>
+<text x="580" y="801" class="target">Also emitted on the intersected land or sea entity, if</text>
+<text x="580" y="817" class="target">present</text>
+</g>
+<g class="route"><title>cursor-updater → click, mousedown, npc-trigger, npc-switch → go-on-land, go-to-sea. Intersected land or sea entity; forwards the input type or remaps the button</title>
+<path class="wire" d="M355 901v0"/>
+<path class="wire" d="M326 901H355"/>
+<g class="component"><title>public/planet-generator/scene-utilities.js:423</title>
+<rect x="32" y="888" width="294" height="26" rx="5"/>
+<text x="44" y="906" class="actor">cursor-updater</text>
+</g>
+<path class="wire" d="M805 885v32"/>
+<path class="wire" d="M805 885H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="834" y="872" width="294" height="26" rx="5"/>
+<text x="846" y="890" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M805 917H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="834" y="904" width="294" height="26" rx="5"/>
+<text x="846" y="922" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M355 901H381" marker-end="url(#arrow)"/><path class="wire" d="M777 901H805"/>
+<rect class="event" x="383" y="841" width="394" height="120" rx="8"/>
+<text x="580" y="861" class="label">click</text>
+<text x="580" y="880" class="label">mousedown</text>
+<text x="580" y="899" class="label">npc-trigger</text>
+<text x="580" y="918" class="label">npc-switch</text>
+<text x="580" y="935" class="target">Intersected land or sea entity; forwards the input type</text>
+<text x="580" y="951" class="target">or remaps the button</text>
+</g>
+<g class="route"><title>go-on-land, go-to-sea → click, npc-trigger, npc-switch → draw-npc-indicator. Closest matching marker: data child → marker listener; forwards e.type</title>
+<path class="wire" d="M355 1009.5v32"/>
+<path class="wire" d="M326 1009.5H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="32" y="996.5" width="294" height="26" rx="5"/>
+<text x="44" y="1014.5" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M326 1041.5H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="32" y="1028.5" width="294" height="26" rx="5"/>
+<text x="44" y="1046.5" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M805 1025.5v0"/>
+<path class="wire" d="M805 1025.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="834" y="1012.5" width="294" height="26" rx="5"/>
+<text x="846" y="1030.5" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M355 1025.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1025.5H805"/>
+<rect class="event" x="383" y="975" width="394" height="101" rx="8"/>
+<text x="580" y="995" class="label">click</text>
+<text x="580" y="1014" class="label">npc-trigger</text>
+<text x="580" y="1033" class="label">npc-switch</text>
+<text x="580" y="1050" class="target">Closest matching marker: data child → marker listener;</text>
+<text x="580" y="1066" class="target">forwards e.type</text>
+</g>
+<g class="route"><title>go-on-land, go-to-sea → mousedown → No game listener. Same marker relay; its listener accepts click, npc-trigger and npc-switch only</title>
+<path class="wire" d="M355 1106v32"/>
+<path class="wire" d="M326 1106H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="32" y="1093" width="294" height="26" rx="5"/>
+<text x="44" y="1111" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M326 1138H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="32" y="1125" width="294" height="26" rx="5"/>
+<text x="44" y="1143" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M805 1122v0"/>
+<path class="wire" d="M805 1122H832" marker-end="url(#arrow)"/>
+<g class="open"><title>No game listener</title>
+<rect x="834" y="1109" width="294" height="26" rx="5"/>
+<text x="846" y="1127" class="actor">No game listener</text>
+</g>
+<path class="wire" d="M355 1122H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1122H805"/>
+<rect class="event" x="383" y="1090.5" width="394" height="63" rx="8"/>
+<text x="580" y="1110.5" class="label">mousedown</text>
+<text x="580" y="1127.5" class="target">Same marker relay; its listener accepts click,</text>
+<text x="580" y="1143.5" class="target">npc-trigger and npc-switch only</text>
+</g>
+<g class="route"><title>ui-clicked, cursor → click → select-cannon-side, draw-npc-indicator. Hit HUD control or marker; ui-clicked queues the hit, not a click on the cursor</title>
+<path class="wire" d="M355 1184v32"/>
+<path class="wire" d="M326 1184H355"/>
+<g class="component"><title>public/planet-generator/hud.js:450</title>
+<rect x="32" y="1171" width="294" height="26" rx="5"/>
+<text x="44" y="1189" class="actor">ui-clicked</text>
+</g>
+<path class="wire" d="M326 1216H355"/>
+<g class="runtime"><title>cursor</title>
+<rect x="32" y="1203" width="294" height="26" rx="5"/>
+<text x="44" y="1221" class="actor">cursor</text>
+</g>
+<path class="wire" d="M805 1184v32"/>
+<path class="wire" d="M805 1184H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:90</title>
+<rect x="834" y="1171" width="294" height="26" rx="5"/>
+<text x="846" y="1189" class="actor">select-cannon-side</text>
+</g>
+<path class="wire" d="M805 1216H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="834" y="1203" width="294" height="26" rx="5"/>
+<text x="846" y="1221" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M355 1200H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1200H805"/>
+<rect class="event" x="383" y="1168.5" width="394" height="63" rx="8"/>
+<text x="580" y="1188.5" class="label">click</text>
+<text x="580" y="1205.5" class="target">Hit HUD control or marker; ui-clicked queues the hit,</text>
+<text x="580" y="1221.5" class="target">not a click on the cursor</text>
+</g>
+<g class="route"><title>cursor → mouseup, mouseenter, mouseleave, fusing → No game listener. Other twoWayEmit types on cursor / hit entity; no game handler for these types</title>
+<path class="wire" d="M355 1306v0"/>
+<path class="wire" d="M326 1306H355"/>
+<g class="runtime"><title>cursor</title>
+<rect x="32" y="1293" width="294" height="26" rx="5"/>
+<text x="44" y="1311" class="actor">cursor</text>
+</g>
+<path class="wire" d="M805 1306v0"/>
+<path class="wire" d="M805 1306H832" marker-end="url(#arrow)"/>
+<g class="open"><title>No game listener</title>
+<rect x="834" y="1293" width="294" height="26" rx="5"/>
+<text x="846" y="1311" class="actor">No game listener</text>
+</g>
+<path class="wire" d="M355 1306H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1306H805"/>
+<rect class="event" x="383" y="1246" width="394" height="120" rx="8"/>
+<text x="580" y="1266" class="label">mouseup</text>
+<text x="580" y="1285" class="label">mouseenter</text>
+<text x="580" y="1304" class="label">mouseleave</text>
+<text x="580" y="1323" class="label">fusing</text>
+<text x="580" y="1340" class="target">Other twoWayEmit types on cursor / hit entity; no game</text>
+<text x="580" y="1356" class="target">handler for these types</text>
+</g>
+<g class="route"><title>align-with-projection, align-with-gamepad, dpad-gamepad, globe-ship-controls, globe-moba-controls → click → select-cannon-side. Programmatic click on the selected HUD control (cannon, spell or menu)</title>
+<path class="wire" d="M355 1396v128"/>
+<path class="wire" d="M326 1396H355"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:1</title>
+<rect x="32" y="1383" width="294" height="26" rx="5"/>
+<text x="44" y="1401" class="actor">align-with-projection</text>
+</g>
+<path class="wire" d="M326 1428H355"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:295</title>
+<rect x="32" y="1415" width="294" height="26" rx="5"/>
+<text x="44" y="1433" class="actor">align-with-gamepad</text>
+</g>
+<path class="wire" d="M326 1460H355"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:207</title>
+<rect x="32" y="1447" width="294" height="26" rx="5"/>
+<text x="44" y="1465" class="actor">dpad-gamepad</text>
+</g>
+<path class="wire" d="M326 1492H355"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="32" y="1479" width="294" height="26" rx="5"/>
+<text x="44" y="1497" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M326 1524H355"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:347</title>
+<rect x="32" y="1511" width="294" height="26" rx="5"/>
+<text x="44" y="1529" class="actor">globe-moba-controls</text>
+</g>
+<path class="wire" d="M805 1460v0"/>
+<path class="wire" d="M805 1460H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:90</title>
+<rect x="834" y="1447" width="294" height="26" rx="5"/>
+<text x="846" y="1465" class="actor">select-cannon-side</text>
+</g>
+<path class="wire" d="M355 1460H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1460H805"/>
+<rect class="event" x="383" y="1428.5" width="394" height="63" rx="8"/>
+<text x="580" y="1448.5" class="label">click</text>
+<text x="580" y="1465.5" class="target">Programmatic click on the selected HUD control (cannon,</text>
+<text x="580" y="1481.5" class="target">spell or menu)</text>
+</g>
+<g class="route"><title>align-with-keyboard → click → Host click listeners. Fallback only. The configured camera switch instead calls onMouseClick directly.</title>
+<path class="wire" d="M355 1585.5v0"/>
+<path class="wire" d="M326 1585.5H355"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:372</title>
+<rect x="32" y="1572.5" width="294" height="26" rx="5"/>
+<text x="44" y="1590.5" class="actor">align-with-keyboard</text>
+</g>
+<path class="wire" d="M805 1585.5v0"/>
+<path class="wire" d="M805 1585.5H832" marker-end="url(#arrow)"/>
+<g class="open"><title>Host click listeners</title>
+<rect x="834" y="1572.5" width="294" height="26" rx="5"/>
+<text x="846" y="1590.5" class="actor">Host click listeners</text>
+</g>
+<path class="wire" d="M355 1585.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1585.5H805"/>
+<rect class="event" x="383" y="1554" width="394" height="63" rx="8"/>
+<text x="580" y="1574" class="label">click</text>
+<text x="580" y="1591" class="target">Fallback only. The configured camera switch instead</text>
+<text x="580" y="1607" class="target">calls onMouseClick directly.</text>
+</g>
+<g><rect x="20" y="1638" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="1665" class="number">02</text>
+<text x="82" y="1666" class="section">Unit selection and navigation</text>
+</g>
+<g class="route"><title>go-on-land, globe-ship-controls → clear-ship-indicator → draw-ship-indicator. Scene; landing or manual ship input</title>
+<path class="wire" d="M355 1719v32"/>
+<path class="wire" d="M326 1719H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="32" y="1706" width="294" height="26" rx="5"/>
+<text x="44" y="1724" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M326 1751H355"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="32" y="1738" width="294" height="26" rx="5"/>
+<text x="44" y="1756" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M805 1735v0"/>
+<path class="wire" d="M805 1735H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:1</title>
+<rect x="834" y="1722" width="294" height="26" rx="5"/>
+<text x="846" y="1740" class="actor">draw-ship-indicator</text>
+</g>
+<path class="wire" d="M355 1735H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1735H805"/>
+<rect class="event" x="383" y="1711.5" width="394" height="47" rx="8"/>
+<text x="580" y="1731.5" class="label">clear-ship-indicator</text>
+<text x="580" y="1748.5" class="target">Scene; landing or manual ship input</text>
+</g>
+<g class="route"><title>go-to-sea → set-ship-indicator → draw-ship-indicator. Scene; selected destination and immediate flag</title>
+<path class="wire" d="M355 1804.5v0"/>
+<path class="wire" d="M326 1804.5H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="32" y="1791.5" width="294" height="26" rx="5"/>
+<text x="44" y="1809.5" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M805 1804.5v0"/>
+<path class="wire" d="M805 1804.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:1</title>
+<rect x="834" y="1791.5" width="294" height="26" rx="5"/>
+<text x="846" y="1809.5" class="actor">draw-ship-indicator</text>
+</g>
+<path class="wire" d="M355 1804.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1804.5H805"/>
+<rect class="event" x="383" y="1781" width="394" height="47" rx="8"/>
+<text x="580" y="1801" class="label">set-ship-indicator</text>
+<text x="580" y="1818" class="target">Scene; selected destination and immediate flag</text>
+</g>
+<g class="route"><title>go-on-land → set-npc-indicator → draw-npc-indicator. Scene; only the matching groupId handles the order</title>
+<path class="wire" d="M355 1865.5v0"/>
+<path class="wire" d="M326 1865.5H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="32" y="1852.5" width="294" height="26" rx="5"/>
+<text x="44" y="1870.5" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M805 1865.5v0"/>
+<path class="wire" d="M805 1865.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="834" y="1852.5" width="294" height="26" rx="5"/>
+<text x="846" y="1870.5" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M355 1865.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1865.5H805"/>
+<rect class="event" x="383" y="1842" width="394" height="47" rx="8"/>
+<text x="580" y="1862" class="label">set-npc-indicator</text>
+<text x="580" y="1879" class="target">Scene; only the matching groupId handles the order</text>
+</g>
+<g class="route"><title>go-to-sea → clear-npc-indicator → draw-npc-indicator. Scene; only the active indicator clears</title>
+<path class="wire" d="M355 1926.5v0"/>
+<path class="wire" d="M326 1926.5H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="32" y="1913.5" width="294" height="26" rx="5"/>
+<text x="44" y="1931.5" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M805 1926.5v0"/>
+<path class="wire" d="M805 1926.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="834" y="1913.5" width="294" height="26" rx="5"/>
+<text x="846" y="1931.5" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M355 1926.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 1926.5H805"/>
+<rect class="event" x="383" y="1903" width="394" height="47" rx="8"/>
+<text x="580" y="1923" class="label">clear-npc-indicator</text>
+<text x="580" y="1940" class="target">Scene; only the active indicator clears</text>
+</g>
+<g class="route"><title>draw-npc-indicator, go-on-land, go-to-sea, switch-to-land-camera → click → handleCheckbox. DOM radio #unit-selection-&lt;unit&gt;; inline onclick</title>
+<path class="wire" d="M355 1980v96"/>
+<path class="wire" d="M326 1980H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="32" y="1967" width="294" height="26" rx="5"/>
+<text x="44" y="1985" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M326 2012H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:522</title>
+<rect x="32" y="1999" width="294" height="26" rx="5"/>
+<text x="44" y="2017" class="actor">go-on-land</text>
+</g>
+<path class="wire" d="M326 2044H355"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:673</title>
+<rect x="32" y="2031" width="294" height="26" rx="5"/>
+<text x="44" y="2049" class="actor">go-to-sea</text>
+</g>
+<path class="wire" d="M326 2076H355"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:308</title>
+<rect x="32" y="2063" width="294" height="26" rx="5"/>
+<text x="44" y="2081" class="actor">switch-to-land-camera</text>
+</g>
+<path class="wire" d="M805 2028v0"/>
+<path class="wire" d="M805 2028H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/hud.js</title>
+<rect x="834" y="2015" width="294" height="26" rx="5"/>
+<text x="846" y="2033" class="actor">handleCheckbox</text>
+</g>
+<path class="wire" d="M355 2028H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2028H805"/>
+<rect class="event" x="383" y="2004.5" width="394" height="47" rx="8"/>
+<text x="580" y="2024.5" class="label">click</text>
+<text x="580" y="2041.5" class="target">DOM radio #unit-selection-&lt;unit&gt;; inline onclick</text>
+</g>
+<g class="route"><title>globe-nav-agent → moba-move → globe-moba-controls. Wizard entity; raycast destination when wizardWalk is set</title>
+<path class="wire" d="M355 2137.5v0"/>
+<path class="wire" d="M326 2137.5H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:490</title>
+<rect x="32" y="2124.5" width="294" height="26" rx="5"/>
+<text x="44" y="2142.5" class="actor">globe-nav-agent</text>
+</g>
+<path class="wire" d="M805 2137.5v0"/>
+<path class="wire" d="M805 2137.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:347</title>
+<rect x="834" y="2124.5" width="294" height="26" rx="5"/>
+<text x="846" y="2142.5" class="actor">globe-moba-controls</text>
+</g>
+<path class="wire" d="M355 2137.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2137.5H805"/>
+<rect class="event" x="383" y="2106" width="394" height="63" rx="8"/>
+<text x="580" y="2126" class="label">moba-move</text>
+<text x="580" y="2143" class="target">Wizard entity; raycast destination when wizardWalk is</text>
+<text x="580" y="2159" class="target">set</text>
+</g>
+<g class="route"><title>globe-nav-agent, networked-globe-nav-agent, globe-ocean-nav-agent → navigation-start → No game listener. Agent entity; starting a path</title>
+<path class="wire" d="M355 2199v64"/>
+<path class="wire" d="M326 2199H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:490</title>
+<rect x="32" y="2186" width="294" height="26" rx="5"/>
+<text x="44" y="2204" class="actor">globe-nav-agent</text>
+</g>
+<path class="wire" d="M326 2231H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:357</title>
+<rect x="32" y="2218" width="294" height="26" rx="5"/>
+<text x="44" y="2236" class="actor">networked-globe-nav-agent</text>
+</g>
+<path class="wire" d="M326 2263H355"/>
+<g class="component"><title>public/planet-generator/ocean-navigation.js:143</title>
+<rect x="32" y="2250" width="294" height="26" rx="5"/>
+<text x="44" y="2268" class="actor">globe-ocean-nav-agent</text>
+</g>
+<path class="wire" d="M805 2231v0"/>
+<path class="wire" d="M805 2231H832" marker-end="url(#arrow)"/>
+<g class="open"><title>No game listener</title>
+<rect x="834" y="2218" width="294" height="26" rx="5"/>
+<text x="846" y="2236" class="actor">No game listener</text>
+</g>
+<path class="wire" d="M355 2231H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2231H805"/>
+<rect class="event" x="383" y="2207.5" width="394" height="47" rx="8"/>
+<text x="580" y="2227.5" class="label">navigation-start</text>
+<text x="580" y="2244.5" class="target">Agent entity; starting a path</text>
+</g>
+<g class="route"><title>networked-globe-nav-agent, globe-ocean-nav-agent → navigation-end → npc-agent. Walking NPC or pirate ship; path complete or unavailable</title>
+<path class="wire" d="M355 2309v32"/>
+<path class="wire" d="M326 2309H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:357</title>
+<rect x="32" y="2296" width="294" height="26" rx="5"/>
+<text x="44" y="2314" class="actor">networked-globe-nav-agent</text>
+</g>
+<path class="wire" d="M326 2341H355"/>
+<g class="component"><title>public/planet-generator/ocean-navigation.js:143</title>
+<rect x="32" y="2328" width="294" height="26" rx="5"/>
+<text x="44" y="2346" class="actor">globe-ocean-nav-agent</text>
+</g>
+<path class="wire" d="M805 2325v0"/>
+<path class="wire" d="M805 2325H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:199</title>
+<rect x="834" y="2312" width="294" height="26" rx="5"/>
+<text x="846" y="2330" class="actor">npc-agent</text>
+</g>
+<path class="wire" d="M355 2325H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2325H805"/>
+<rect class="event" x="383" y="2293.5" width="394" height="63" rx="8"/>
+<text x="580" y="2313.5" class="label">navigation-end</text>
+<text x="580" y="2330.5" class="target">Walking NPC or pirate ship; path complete or</text>
+<text x="580" y="2346.5" class="target">unavailable</text>
+</g>
+<g class="route"><title>globe-nav-agent → navigation-end → npc-melee-state. Land fighter; path complete or unavailable</title>
+<path class="wire" d="M355 2394.5v0"/>
+<path class="wire" d="M326 2394.5H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:490</title>
+<rect x="32" y="2381.5" width="294" height="26" rx="5"/>
+<text x="44" y="2399.5" class="actor">globe-nav-agent</text>
+</g>
+<path class="wire" d="M805 2394.5v0"/>
+<path class="wire" d="M805 2394.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:416</title>
+<rect x="834" y="2381.5" width="294" height="26" rx="5"/>
+<text x="846" y="2399.5" class="actor">npc-melee-state</text>
+</g>
+<path class="wire" d="M355 2394.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2394.5H805"/>
+<rect class="event" x="383" y="2371" width="394" height="47" rx="8"/>
+<text x="580" y="2391" class="label">navigation-end</text>
+<text x="580" y="2408" class="target">Land fighter; path complete or unavailable</text>
+</g>
+<g class="route"><title>globe-nav-agent, networked-globe-nav-agent → navigation-group-change, navigation-group-changed → npc-finder. Land agent entity; before and after changing navigation group</title>
+<path class="wire" d="M355 2457v32"/>
+<path class="wire" d="M326 2457H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:490</title>
+<rect x="32" y="2444" width="294" height="26" rx="5"/>
+<text x="44" y="2462" class="actor">globe-nav-agent</text>
+</g>
+<path class="wire" d="M326 2489H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:357</title>
+<rect x="32" y="2476" width="294" height="26" rx="5"/>
+<text x="44" y="2494" class="actor">networked-globe-nav-agent</text>
+</g>
+<path class="wire" d="M805 2473v0"/>
+<path class="wire" d="M805 2473H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/hud.js:292</title>
+<rect x="834" y="2460" width="294" height="26" rx="5"/>
+<text x="846" y="2478" class="actor">npc-finder</text>
+</g>
+<path class="wire" d="M355 2473H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2473H805"/>
+<rect class="event" x="383" y="2432" width="394" height="82" rx="8"/>
+<text x="580" y="2452" class="label">navigation-group-change</text>
+<text x="580" y="2471" class="label">navigation-group-changed</text>
+<text x="580" y="2488" class="target">Land agent entity; before and after changing navigation</text>
+<text x="580" y="2504" class="target">group</text>
+</g>
+<g class="route"><title>globe-nav-agent, networked-globe-nav-agent → raze → spawn-gold. Configured razeTarget, not the moving agent; requires a target with the listener</title>
+<path class="wire" d="M355 2544v32"/>
+<path class="wire" d="M326 2544H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:490</title>
+<rect x="32" y="2531" width="294" height="26" rx="5"/>
+<text x="44" y="2549" class="actor">globe-nav-agent</text>
+</g>
+<path class="wire" d="M326 2576H355"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:357</title>
+<rect x="32" y="2563" width="294" height="26" rx="5"/>
+<text x="44" y="2581" class="actor">networked-globe-nav-agent</text>
+</g>
+<path class="wire" d="M805 2560v0"/>
+<path class="wire" d="M805 2560H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:320</title>
+<rect x="834" y="2547" width="294" height="26" rx="5"/>
+<text x="846" y="2565" class="actor">spawn-gold</text>
+</g>
+<path class="wire" d="M355 2560H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2560H805"/>
+<rect class="event" x="383" y="2528.5" width="394" height="63" rx="8"/>
+<text x="580" y="2548.5" class="label">raze</text>
+<text x="580" y="2565.5" class="target">Configured razeTarget, not the moving agent; requires a</text>
+<text x="580" y="2581.5" class="target">target with the listener</text>
+</g>
+<g class="route"><title>building → found-nearest-building → npc-spawner. Building entity; its npc-spawner instances</title>
+<path class="wire" d="M355 2629.5v0"/>
+<path class="wire" d="M326 2629.5H355"/>
+<g class="component"><title>public/planet-generator/buildings-and-ports.js:128</title>
+<rect x="32" y="2616.5" width="294" height="26" rx="5"/>
+<text x="44" y="2634.5" class="actor">building</text>
+</g>
+<path class="wire" d="M805 2629.5v0"/>
+<path class="wire" d="M805 2629.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:10</title>
+<rect x="834" y="2616.5" width="294" height="26" rx="5"/>
+<text x="846" y="2634.5" class="actor">npc-spawner</text>
+</g>
+<path class="wire" d="M355 2629.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2629.5H805"/>
+<rect class="event" x="383" y="2606" width="394" height="47" rx="8"/>
+<text x="580" y="2626" class="label">found-nearest-building</text>
+<text x="580" y="2643" class="target">Building entity; its npc-spawner instances</text>
+</g>
+<g class="route"><title>pirate-port → found-nearest-building → pirate-spawner. Port entity; its pirate-spawner instance</title>
+<path class="wire" d="M355 2690.5v0"/>
+<path class="wire" d="M326 2690.5H355"/>
+<g class="component"><title>public/planet-generator/buildings-and-ports.js:265</title>
+<rect x="32" y="2677.5" width="294" height="26" rx="5"/>
+<text x="44" y="2695.5" class="actor">pirate-port</text>
+</g>
+<path class="wire" d="M805 2690.5v0"/>
+<path class="wire" d="M805 2690.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:108</title>
+<rect x="834" y="2677.5" width="294" height="26" rx="5"/>
+<text x="846" y="2695.5" class="actor">pirate-spawner</text>
+</g>
+<path class="wire" d="M355 2690.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2690.5H805"/>
+<rect class="event" x="383" y="2667" width="394" height="47" rx="8"/>
+<text x="580" y="2687" class="label">found-nearest-building</text>
+<text x="580" y="2704" class="target">Port entity; its pirate-spawner instance</text>
+</g>
+<g class="route"><title>npc-agent → transition → npc-spawner, pirate-spawner. Home building / port selected by the agent</title>
+<path class="wire" d="M355 2760v0"/>
+<path class="wire" d="M326 2760H355"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:199</title>
+<rect x="32" y="2747" width="294" height="26" rx="5"/>
+<text x="44" y="2765" class="actor">npc-agent</text>
+</g>
+<path class="wire" d="M805 2744v32"/>
+<path class="wire" d="M805 2744H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:10</title>
+<rect x="834" y="2731" width="294" height="26" rx="5"/>
+<text x="846" y="2749" class="actor">npc-spawner</text>
+</g>
+<path class="wire" d="M805 2776H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:108</title>
+<rect x="834" y="2763" width="294" height="26" rx="5"/>
+<text x="846" y="2781" class="actor">pirate-spawner</text>
+</g>
+<path class="wire" d="M355 2760H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2760H805"/>
+<rect class="event" x="383" y="2736.5" width="394" height="47" rx="8"/>
+<text x="580" y="2756.5" class="label">transition</text>
+<text x="580" y="2773.5" class="target">Home building / port selected by the agent</text>
+</g>
+<g><rect x="20" y="2813" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="2840" class="number">03</text>
+<text x="82" y="2841" class="section">Combat, damage and death</text>
+</g>
+<g class="route"><title>npc-finder → npc-attack → npc-attack. Attacking NPC; list of nearby targets</title>
+<path class="wire" d="M355 2901.5v0"/>
+<path class="wire" d="M326 2901.5H355"/>
+<g class="component"><title>public/planet-generator/hud.js:292</title>
+<rect x="32" y="2888.5" width="294" height="26" rx="5"/>
+<text x="44" y="2906.5" class="actor">npc-finder</text>
+</g>
+<path class="wire" d="M805 2901.5v0"/>
+<path class="wire" d="M805 2901.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:551</title>
+<rect x="834" y="2888.5" width="294" height="26" rx="5"/>
+<text x="846" y="2906.5" class="actor">npc-attack</text>
+</g>
+<path class="wire" d="M355 2901.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2901.5H805"/>
+<rect class="event" x="383" y="2878" width="394" height="47" rx="8"/>
+<text x="580" y="2898" class="label">npc-attack</text>
+<text x="580" y="2915" class="target">Attacking NPC; list of nearby targets</text>
+</g>
+<g class="route"><title>npc-attack → npc-begin-attack → npc-attack, npc-melee-state. Attacking NPC; includes its own listener</title>
+<path class="wire" d="M355 2971v0"/>
+<path class="wire" d="M326 2971H355"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:551</title>
+<rect x="32" y="2958" width="294" height="26" rx="5"/>
+<text x="44" y="2976" class="actor">npc-attack</text>
+</g>
+<path class="wire" d="M805 2955v32"/>
+<path class="wire" d="M805 2955H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:551</title>
+<rect x="834" y="2942" width="294" height="26" rx="5"/>
+<text x="846" y="2960" class="actor">npc-attack</text>
+</g>
+<path class="wire" d="M805 2987H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:416</title>
+<rect x="834" y="2974" width="294" height="26" rx="5"/>
+<text x="846" y="2992" class="actor">npc-melee-state</text>
+</g>
+<path class="wire" d="M355 2971H381" marker-end="url(#arrow)"/><path class="wire" d="M777 2971H805"/>
+<rect class="event" x="383" y="2947.5" width="394" height="47" rx="8"/>
+<text x="580" y="2967.5" class="label">npc-begin-attack</text>
+<text x="580" y="2984.5" class="target">Attacking NPC; includes its own listener</text>
+</g>
+<g class="route"><title>npc-melee → npc-begin-melee → npc-attack. Attacking NPC; target in melee range</title>
+<path class="wire" d="M355 3040.5v0"/>
+<path class="wire" d="M326 3040.5H355"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:445</title>
+<rect x="32" y="3027.5" width="294" height="26" rx="5"/>
+<text x="44" y="3045.5" class="actor">npc-melee</text>
+</g>
+<path class="wire" d="M805 3040.5v0"/>
+<path class="wire" d="M805 3040.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:551</title>
+<rect x="834" y="3027.5" width="294" height="26" rx="5"/>
+<text x="846" y="3045.5" class="actor">npc-attack</text>
+</g>
+<path class="wire" d="M355 3040.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3040.5H805"/>
+<rect class="event" x="383" y="3017" width="394" height="47" rx="8"/>
+<text x="580" y="3037" class="label">npc-begin-melee</text>
+<text x="580" y="3054" class="target">Attacking NPC; target in melee range</text>
+</g>
+<g class="route"><title>pirate-finder → pirate-attack → pirate-attack. Pirate ship; list of nearby targets</title>
+<path class="wire" d="M355 3101.5v0"/>
+<path class="wire" d="M326 3101.5H355"/>
+<g class="component"><title>public/planet-generator/hud.js:402</title>
+<rect x="32" y="3088.5" width="294" height="26" rx="5"/>
+<text x="44" y="3106.5" class="actor">pirate-finder</text>
+</g>
+<path class="wire" d="M805 3101.5v0"/>
+<path class="wire" d="M805 3101.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:352</title>
+<rect x="834" y="3088.5" width="294" height="26" rx="5"/>
+<text x="846" y="3106.5" class="actor">pirate-attack</text>
+</g>
+<path class="wire" d="M355 3101.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3101.5H805"/>
+<rect class="event" x="383" y="3078" width="394" height="47" rx="8"/>
+<text x="580" y="3098" class="label">pirate-attack</text>
+<text x="580" y="3115" class="target">Pirate ship; list of nearby targets</text>
+</g>
+<g class="route"><title>pirate-attack → pirate-begin-attack, pirate-end-attack → pirate-attack. Same pirate ship and component</title>
+<path class="wire" d="M355 3172v0"/>
+<path class="wire" d="M326 3172H355"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:352</title>
+<rect x="32" y="3159" width="294" height="26" rx="5"/>
+<text x="44" y="3177" class="actor">pirate-attack</text>
+</g>
+<path class="wire" d="M805 3172v0"/>
+<path class="wire" d="M805 3172H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:352</title>
+<rect x="834" y="3159" width="294" height="26" rx="5"/>
+<text x="846" y="3177" class="actor">pirate-attack</text>
+</g>
+<path class="wire" d="M355 3172H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3172H805"/>
+<rect class="event" x="383" y="3139" width="394" height="66" rx="8"/>
+<text x="580" y="3159" class="label">pirate-begin-attack</text>
+<text x="580" y="3178" class="label">pirate-end-attack</text>
+<text x="580" y="3195" class="target">Same pirate ship and component</text>
+</g>
+<g class="route"><title>select-cannon-side, globe-ship-controls → fire-cannons → fire-cannons. Selected ships (HUD) or own ship (synthetic key); detail selects the cannon side</title>
+<path class="wire" d="M355 3235v32"/>
+<path class="wire" d="M326 3235H355"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:90</title>
+<rect x="32" y="3222" width="294" height="26" rx="5"/>
+<text x="44" y="3240" class="actor">select-cannon-side</text>
+</g>
+<path class="wire" d="M326 3267H355"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="32" y="3254" width="294" height="26" rx="5"/>
+<text x="44" y="3272" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M805 3251v0"/>
+<path class="wire" d="M805 3251H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:398</title>
+<rect x="834" y="3238" width="294" height="26" rx="5"/>
+<text x="846" y="3256" class="actor">fire-cannons</text>
+</g>
+<path class="wire" d="M355 3251H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3251H805"/>
+<rect class="event" x="383" y="3219.5" width="394" height="63" rx="8"/>
+<text x="580" y="3239.5" class="label">fire-cannons</text>
+<text x="580" y="3256.5" class="target">Selected ships (HUD) or own ship (synthetic key);</text>
+<text x="580" y="3272.5" class="target">detail selects the cannon side</text>
+</g>
+<g class="route"><title>fire-cannons → firing-cannons → firing-cannons. Same ship, after the cooldown check</title>
+<path class="wire" d="M355 3320.5v0"/>
+<path class="wire" d="M326 3320.5H355"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:398</title>
+<rect x="32" y="3307.5" width="294" height="26" rx="5"/>
+<text x="44" y="3325.5" class="actor">fire-cannons</text>
+</g>
+<path class="wire" d="M805 3320.5v0"/>
+<path class="wire" d="M805 3320.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:427</title>
+<rect x="834" y="3307.5" width="294" height="26" rx="5"/>
+<text x="846" y="3325.5" class="actor">firing-cannons</text>
+</g>
+<path class="wire" d="M355 3320.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3320.5H805"/>
+<rect class="event" x="383" y="3297" width="394" height="47" rx="8"/>
+<text x="580" y="3317" class="label">firing-cannons</text>
+<text x="580" y="3334" class="target">Same ship, after the cooldown check</text>
+</g>
+<g class="route"><title>ammo-body → collidestart → cannonball-collider-ground. Physics event on the cannonball; ship damage is detected separately</title>
+<path class="wire" d="M355 3389.5v0"/>
+<path class="wire" d="M326 3389.5H355"/>
+<g class="runtime"><title>ammo-body</title>
+<rect x="32" y="3376.5" width="294" height="26" rx="5"/>
+<text x="44" y="3394.5" class="actor">ammo-body</text>
+</g>
+<path class="wire" d="M805 3389.5v0"/>
+<path class="wire" d="M805 3389.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:605</title>
+<rect x="834" y="3376.5" width="294" height="26" rx="5"/>
+<text x="846" y="3394.5" class="actor">cannonball-collider-ground</text>
+</g>
+<path class="wire" d="M355 3389.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3389.5H805"/>
+<rect class="event" x="383" y="3358" width="394" height="63" rx="8"/>
+<text x="580" y="3378" class="label">collidestart</text>
+<text x="580" y="3395" class="target">Physics event on the cannonball; ship damage is</text>
+<text x="580" y="3411" class="target">detected separately</text>
+</g>
+<g class="route"><title>projectile-flight, obb-attack-forward-wave, obb-attack-center-wave → hit → health, networked-health, building-npc-node, networked-building-health, networked-ship-health. Projectile target or foe inside the spell volume; receiver depends on the target</title>
+<path class="wire" d="M355 3483v64"/>
+<path class="wire" d="M326 3483H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:1</title>
+<rect x="32" y="3470" width="294" height="26" rx="5"/>
+<text x="44" y="3488" class="actor">projectile-flight</text>
+</g>
+<path class="wire" d="M326 3515H355"/>
+<g class="component"><title>public/planet-generator/spell-attacks.js:36</title>
+<rect x="32" y="3502" width="294" height="26" rx="5"/>
+<text x="44" y="3520" class="actor">obb-attack-forward-wave</text>
+</g>
+<path class="wire" d="M326 3547H355"/>
+<g class="component"><title>public/planet-generator/spell-attacks.js:193</title>
+<rect x="32" y="3534" width="294" height="26" rx="5"/>
+<text x="44" y="3552" class="actor">obb-attack-center-wave</text>
+</g>
+<path class="wire" d="M805 3451v128"/>
+<path class="wire" d="M805 3451H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:61</title>
+<rect x="834" y="3438" width="294" height="26" rx="5"/>
+<text x="846" y="3456" class="actor">health</text>
+</g>
+<path class="wire" d="M805 3483H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:111</title>
+<rect x="834" y="3470" width="294" height="26" rx="5"/>
+<text x="846" y="3488" class="actor">networked-health</text>
+</g>
+<path class="wire" d="M805 3515H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:132</title>
+<rect x="834" y="3502" width="294" height="26" rx="5"/>
+<text x="846" y="3520" class="actor">building-npc-node</text>
+</g>
+<path class="wire" d="M805 3547H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:194</title>
+<rect x="834" y="3534" width="294" height="26" rx="5"/>
+<text x="846" y="3552" class="actor">networked-building-health</text>
+</g>
+<path class="wire" d="M805 3579H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:280</title>
+<rect x="834" y="3566" width="294" height="26" rx="5"/>
+<text x="846" y="3584" class="actor">networked-ship-health</text>
+</g>
+<path class="wire" d="M355 3515H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3515H805"/>
+<rect class="event" x="383" y="3483.5" width="394" height="63" rx="8"/>
+<text x="580" y="3503.5" class="label">hit</text>
+<text x="580" y="3520.5" class="target">Projectile target or foe inside the spell volume;</text>
+<text x="580" y="3536.5" class="target">receiver depends on the target</text>
+</g>
+<g class="route"><title>cannonball-collider → hit → ship-health, networked-ship-health. Ship detecting the cannonball; local health or remote proxy</title>
+<path class="wire" d="M355 3641v0"/>
+<path class="wire" d="M326 3641H355"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:566</title>
+<rect x="32" y="3628" width="294" height="26" rx="5"/>
+<text x="44" y="3646" class="actor">cannonball-collider</text>
+</g>
+<path class="wire" d="M805 3625v32"/>
+<path class="wire" d="M805 3625H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:233</title>
+<rect x="834" y="3612" width="294" height="26" rx="5"/>
+<text x="846" y="3630" class="actor">ship-health</text>
+</g>
+<path class="wire" d="M805 3657H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:280</title>
+<rect x="834" y="3644" width="294" height="26" rx="5"/>
+<text x="846" y="3662" class="actor">networked-ship-health</text>
+</g>
+<path class="wire" d="M355 3641H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3641H805"/>
+<rect class="event" x="383" y="3609.5" width="394" height="63" rx="8"/>
+<text x="580" y="3629.5" class="label">hit</text>
+<text x="580" y="3646.5" class="target">Ship detecting the cannonball; local health or remote</text>
+<text x="580" y="3662.5" class="target">proxy</text>
+</g>
+<g class="route"><title>building-npc-node → hit → building-health. Parent building or tree; explicit relay in addition to normal event bubbling</title>
+<path class="wire" d="M355 3718.5v0"/>
+<path class="wire" d="M326 3718.5H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:132</title>
+<rect x="32" y="3705.5" width="294" height="26" rx="5"/>
+<text x="44" y="3723.5" class="actor">building-npc-node</text>
+</g>
+<path class="wire" d="M805 3718.5v0"/>
+<path class="wire" d="M805 3718.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:147</title>
+<rect x="834" y="3705.5" width="294" height="26" rx="5"/>
+<text x="846" y="3723.5" class="actor">building-health</text>
+</g>
+<path class="wire" d="M355 3718.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3718.5H805"/>
+<rect class="event" x="383" y="3687" width="394" height="63" rx="8"/>
+<text x="580" y="3707" class="label">hit</text>
+<text x="580" y="3724" class="target">Parent building or tree; explicit relay in addition to</text>
+<text x="580" y="3740" class="target">normal event bubbling</text>
+</g>
+<g class="route"><title>projectile-flight → miss → No game listener. Projectile entity, before removal if its target is missing</title>
+<path class="wire" d="M355 3795.5v0"/>
+<path class="wire" d="M326 3795.5H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:1</title>
+<rect x="32" y="3782.5" width="294" height="26" rx="5"/>
+<text x="44" y="3800.5" class="actor">projectile-flight</text>
+</g>
+<path class="wire" d="M805 3795.5v0"/>
+<path class="wire" d="M805 3795.5H832" marker-end="url(#arrow)"/>
+<g class="open"><title>No game listener</title>
+<rect x="834" y="3782.5" width="294" height="26" rx="5"/>
+<text x="846" y="3800.5" class="actor">No game listener</text>
+</g>
+<path class="wire" d="M355 3795.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3795.5H805"/>
+<rect class="event" x="383" y="3764" width="394" height="63" rx="8"/>
+<text x="580" y="3784" class="label">miss</text>
+<text x="580" y="3801" class="target">Projectile entity, before removal if its target is</text>
+<text x="580" y="3817" class="target">missing</text>
+</g>
+<g class="route"><title>health → dead → npc-agent, spawn-gold. Defeated NPC; listeners present on spawned villagers</title>
+<path class="wire" d="M355 3873v0"/>
+<path class="wire" d="M326 3873H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:61</title>
+<rect x="32" y="3860" width="294" height="26" rx="5"/>
+<text x="44" y="3878" class="actor">health</text>
+</g>
+<path class="wire" d="M805 3857v32"/>
+<path class="wire" d="M805 3857H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:199</title>
+<rect x="834" y="3844" width="294" height="26" rx="5"/>
+<text x="846" y="3862" class="actor">npc-agent</text>
+</g>
+<path class="wire" d="M805 3889H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:320</title>
+<rect x="834" y="3876" width="294" height="26" rx="5"/>
+<text x="846" y="3894" class="actor">spawn-gold</text>
+</g>
+<path class="wire" d="M355 3873H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3873H805"/>
+<rect class="event" x="383" y="3849.5" width="394" height="47" rx="8"/>
+<text x="580" y="3869.5" class="label">dead</text>
+<text x="580" y="3886.5" class="target">Defeated NPC; listeners present on spawned villagers</text>
+</g>
+<g class="route"><title>ship-health → dead → ship-death, npc-agent. Defeated ship; pirate ships also carry npc-agent</title>
+<path class="wire" d="M355 3951v0"/>
+<path class="wire" d="M326 3951H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:233</title>
+<rect x="32" y="3938" width="294" height="26" rx="5"/>
+<text x="44" y="3956" class="actor">ship-health</text>
+</g>
+<path class="wire" d="M805 3935v32"/>
+<path class="wire" d="M805 3935H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:305</title>
+<rect x="834" y="3922" width="294" height="26" rx="5"/>
+<text x="846" y="3940" class="actor">ship-death</text>
+</g>
+<path class="wire" d="M805 3967H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:199</title>
+<rect x="834" y="3954" width="294" height="26" rx="5"/>
+<text x="846" y="3972" class="actor">npc-agent</text>
+</g>
+<path class="wire" d="M355 3951H381" marker-end="url(#arrow)"/><path class="wire" d="M777 3951H805"/>
+<rect class="event" x="383" y="3927.5" width="394" height="47" rx="8"/>
+<text x="580" y="3947.5" class="label">dead</text>
+<text x="580" y="3964.5" class="target">Defeated ship; pirate ships also carry npc-agent</text>
+</g>
+<g class="route"><title>building-health → dead → building-death, npc-spawner, pirate-spawner. Destroyed building / tree; co-located spawners also listen, filtering by NPC id</title>
+<path class="wire" d="M355 4045v0"/>
+<path class="wire" d="M326 4045H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:147</title>
+<rect x="32" y="4032" width="294" height="26" rx="5"/>
+<text x="44" y="4050" class="actor">building-health</text>
+</g>
+<path class="wire" d="M805 4013v64"/>
+<path class="wire" d="M805 4013H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:215</title>
+<rect x="834" y="4000" width="294" height="26" rx="5"/>
+<text x="846" y="4018" class="actor">building-death</text>
+</g>
+<path class="wire" d="M805 4045H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:10</title>
+<rect x="834" y="4032" width="294" height="26" rx="5"/>
+<text x="846" y="4050" class="actor">npc-spawner</text>
+</g>
+<path class="wire" d="M805 4077H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:108</title>
+<rect x="834" y="4064" width="294" height="26" rx="5"/>
+<text x="846" y="4082" class="actor">pirate-spawner</text>
+</g>
+<path class="wire" d="M355 4045H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4045H805"/>
+<rect class="event" x="383" y="4013.5" width="394" height="63" rx="8"/>
+<text x="580" y="4033.5" class="label">dead</text>
+<text x="580" y="4050.5" class="target">Destroyed building / tree; co-located spawners also</text>
+<text x="580" y="4066.5" class="target">listen, filtering by NPC id</text>
+</g>
+<g class="route"><title>npc-agent → dead → npc-spawner, pirate-spawner, building-death. Relay to home building / port with NPC id. A co-located building-death also listens.</title>
+<path class="wire" d="M355 4155v0"/>
+<path class="wire" d="M326 4155H355"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:199</title>
+<rect x="32" y="4142" width="294" height="26" rx="5"/>
+<text x="44" y="4160" class="actor">npc-agent</text>
+</g>
+<path class="wire" d="M805 4123v64"/>
+<path class="wire" d="M805 4123H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:10</title>
+<rect x="834" y="4110" width="294" height="26" rx="5"/>
+<text x="846" y="4128" class="actor">npc-spawner</text>
+</g>
+<path class="wire" d="M805 4155H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/npc-behavior.js:108</title>
+<rect x="834" y="4142" width="294" height="26" rx="5"/>
+<text x="846" y="4160" class="actor">pirate-spawner</text>
+</g>
+<path class="wire" d="M805 4187H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:215</title>
+<rect x="834" y="4174" width="294" height="26" rx="5"/>
+<text x="846" y="4192" class="actor">building-death</text>
+</g>
+<path class="wire" d="M355 4155H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4155H805"/>
+<rect class="event" x="383" y="4123.5" width="394" height="63" rx="8"/>
+<text x="580" y="4143.5" class="label">dead</text>
+<text x="580" y="4160.5" class="target">Relay to home building / port with NPC id. A co-located</text>
+<text x="580" y="4176.5" class="target">building-death also listens.</text>
+</g>
+<g class="route"><title>building-death, block-nav-mesh → sink → rise-out-of-ground. Building entity; true on death, false on failed placement</title>
+<path class="wire" d="M355 4233v32"/>
+<path class="wire" d="M326 4233H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:215</title>
+<rect x="32" y="4220" width="294" height="26" rx="5"/>
+<text x="44" y="4238" class="actor">building-death</text>
+</g>
+<path class="wire" d="M326 4265H355"/>
+<g class="component"><title>public/planet-generator/world-building.js:1</title>
+<rect x="32" y="4252" width="294" height="26" rx="5"/>
+<text x="44" y="4270" class="actor">block-nav-mesh</text>
+</g>
+<path class="wire" d="M805 4249v0"/>
+<path class="wire" d="M805 4249H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/world-building.js:69</title>
+<rect x="834" y="4236" width="294" height="26" rx="5"/>
+<text x="846" y="4254" class="actor">rise-out-of-ground</text>
+</g>
+<path class="wire" d="M355 4249H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4249H805"/>
+<rect class="event" x="383" y="4217.5" width="394" height="63" rx="8"/>
+<text x="580" y="4237.5" class="label">sink</text>
+<text x="580" y="4254.5" class="target">Building entity; true on death, false on failed</text>
+<text x="580" y="4270.5" class="target">placement</text>
+</g>
+<g><rect x="20" y="4302" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="4329" class="number">04</text>
+<text x="82" y="4330" class="section">Multiplayer boundary</text>
+</g>
+<g class="route"><title>networked-health → networkedHealth → onConnect. NAF channel → NPC owner; networkId and hit amount</title>
+<path class="wire" d="M355 4390.5v0"/>
+<path class="wire" d="M326 4390.5H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:111</title>
+<rect x="32" y="4377.5" width="294" height="26" rx="5"/>
+<text x="44" y="4395.5" class="actor">networked-health</text>
+</g>
+<path class="wire" d="M805 4390.5v0"/>
+<path class="wire" d="M805 4390.5H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="834" y="4377.5" width="294" height="26" rx="5"/>
+<text x="846" y="4395.5" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M355 4390.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4390.5H805"/>
+<rect class="channel" x="383" y="4367" width="394" height="47" rx="8"/>
+<text x="580" y="4387" class="label">networkedHealth</text>
+<text x="580" y="4404" class="target">NAF channel → NPC owner; networkId and hit amount</text>
+</g>
+<g class="route"><title>networked-building-health → networkedBuildingHealth → onConnect. NAF channel → building owner; networkId and hit amount</title>
+<path class="wire" d="M355 4451.5v0"/>
+<path class="wire" d="M326 4451.5H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:194</title>
+<rect x="32" y="4438.5" width="294" height="26" rx="5"/>
+<text x="44" y="4456.5" class="actor">networked-building-health</text>
+</g>
+<path class="wire" d="M805 4451.5v0"/>
+<path class="wire" d="M805 4451.5H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="834" y="4438.5" width="294" height="26" rx="5"/>
+<text x="846" y="4456.5" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M355 4451.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4451.5H805"/>
+<rect class="channel" x="383" y="4428" width="394" height="47" rx="8"/>
+<text x="580" y="4448" class="label">networkedBuildingHealth</text>
+<text x="580" y="4465" class="target">NAF channel → building owner; networkId and hit amount</text>
+</g>
+<g class="route"><title>networked-ship-health → networkedShipHealth → onConnect. NAF channel → ship owner; networkId and hit amount</title>
+<path class="wire" d="M355 4512.5v0"/>
+<path class="wire" d="M326 4512.5H355"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:280</title>
+<rect x="32" y="4499.5" width="294" height="26" rx="5"/>
+<text x="44" y="4517.5" class="actor">networked-ship-health</text>
+</g>
+<path class="wire" d="M805 4512.5v0"/>
+<path class="wire" d="M805 4512.5H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="834" y="4499.5" width="294" height="26" rx="5"/>
+<text x="846" y="4517.5" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M355 4512.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4512.5H805"/>
+<rect class="channel" x="383" y="4489" width="394" height="47" rx="8"/>
+<text x="580" y="4509" class="label">networkedShipHealth</text>
+<text x="580" y="4526" class="target">NAF channel → ship owner; networkId and hit amount</text>
+</g>
+<g class="route"><title>onConnect → hit → health, building-health, ship-health. Back to an entity event: look up networkId on the owner and emit on that entity</title>
+<path class="wire" d="M355 4598v0"/>
+<path class="wire" d="M326 4598H355"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="32" y="4585" width="294" height="26" rx="5"/>
+<text x="44" y="4603" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M805 4566v64"/>
+<path class="wire" d="M805 4566H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:61</title>
+<rect x="834" y="4553" width="294" height="26" rx="5"/>
+<text x="846" y="4571" class="actor">health</text>
+</g>
+<path class="wire" d="M805 4598H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:147</title>
+<rect x="834" y="4585" width="294" height="26" rx="5"/>
+<text x="846" y="4603" class="actor">building-health</text>
+</g>
+<path class="wire" d="M805 4630H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/projectiles-and-health.js:233</title>
+<rect x="834" y="4617" width="294" height="26" rx="5"/>
+<text x="846" y="4635" class="actor">ship-health</text>
+</g>
+<path class="wire" d="M355 4598H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4598H805"/>
+<rect class="event" x="383" y="4566.5" width="394" height="63" rx="8"/>
+<text x="580" y="4586.5" class="label">hit</text>
+<text x="580" y="4603.5" class="target">Back to an entity event: look up networkId on the owner</text>
+<text x="580" y="4619.5" class="target">and emit on that entity</text>
+</g>
+<g class="route"><title>Room server → isHost → onConnect. NAF channel → elected host; allows spawning</title>
+<path class="wire" d="M355 4683.5v0"/>
+<path class="wire" d="M326 4683.5H355"/>
+<g class="runtime"><title>Room server</title>
+<rect x="32" y="4670.5" width="294" height="26" rx="5"/>
+<text x="44" y="4688.5" class="actor">Room server</text>
+</g>
+<path class="wire" d="M805 4683.5v0"/>
+<path class="wire" d="M805 4683.5H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="834" y="4670.5" width="294" height="26" rx="5"/>
+<text x="846" y="4688.5" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M355 4683.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4683.5H805"/>
+<rect class="channel" x="383" y="4660" width="394" height="47" rx="8"/>
+<text x="580" y="4680" class="label">isHost</text>
+<text x="580" y="4697" class="target">NAF channel → elected host; allows spawning</text>
+</g>
+<g class="route"><title>NAF connection → clientConnected, clientDisconnected → onConnect. DOM events on document.body; the game logs the client id</title>
+<path class="wire" d="M355 4762v0"/>
+<path class="wire" d="M326 4762H355"/>
+<g class="runtime"><title>NAF connection</title>
+<rect x="32" y="4749" width="294" height="26" rx="5"/>
+<text x="44" y="4767" class="actor">NAF connection</text>
+</g>
+<path class="wire" d="M805 4762v0"/>
+<path class="wire" d="M805 4762H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/multiplayer.js</title>
+<rect x="834" y="4749" width="294" height="26" rx="5"/>
+<text x="846" y="4767" class="actor">onConnect</text>
+</g>
+<path class="wire" d="M355 4762H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4762H805"/>
+<rect class="event" x="383" y="4721" width="394" height="82" rx="8"/>
+<text x="580" y="4741" class="label">clientConnected</text>
+<text x="580" y="4760" class="label">clientDisconnected</text>
+<text x="580" y="4777" class="target">DOM events on document.body; the game logs the client</text>
+<text x="580" y="4793" class="target">id</text>
+</g>
+<g><rect x="20" y="4824" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="4851" class="number">05</text>
+<text x="82" y="4852" class="section">Terrain, models and scene lifecycle</text>
+</g>
+<g class="route"><title>terrain-tile → add-grass, remove-grass → grass-particles. Same tile; clickable region entered or left</title>
+<path class="wire" d="M355 4922v0"/>
+<path class="wire" d="M326 4922H355"/>
+<g class="component"><title>public/planet-generator/terrain.js:477</title>
+<rect x="32" y="4909" width="294" height="26" rx="5"/>
+<text x="44" y="4927" class="actor">terrain-tile</text>
+</g>
+<path class="wire" d="M805 4922v0"/>
+<path class="wire" d="M805 4922H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:51</title>
+<rect x="834" y="4909" width="294" height="26" rx="5"/>
+<text x="846" y="4927" class="actor">grass-particles</text>
+</g>
+<path class="wire" d="M355 4922H381" marker-end="url(#arrow)"/><path class="wire" d="M777 4922H805"/>
+<rect class="event" x="383" y="4889" width="394" height="66" rx="8"/>
+<text x="580" y="4909" class="label">add-grass</text>
+<text x="580" y="4928" class="label">remove-grass</text>
+<text x="580" y="4945" class="target">Same tile; clickable region entered or left</text>
+</g>
+<g class="route"><title>terrain-tile → add-physics, remove-physics → has-terrain-tile-physics. Same tile; enable or remove its physics body</title>
+<path class="wire" d="M355 5002v0"/>
+<path class="wire" d="M326 5002H355"/>
+<g class="component"><title>public/planet-generator/terrain.js:477</title>
+<rect x="32" y="4989" width="294" height="26" rx="5"/>
+<text x="44" y="5007" class="actor">terrain-tile</text>
+</g>
+<path class="wire" d="M805 5002v0"/>
+<path class="wire" d="M805 5002H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:416</title>
+<rect x="834" y="4989" width="294" height="26" rx="5"/>
+<text x="846" y="5007" class="actor">has-terrain-tile-physics</text>
+</g>
+<path class="wire" d="M355 5002H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5002H805"/>
+<rect class="event" x="383" y="4969" width="394" height="66" rx="8"/>
+<text x="580" y="4989" class="label">add-physics</text>
+<text x="580" y="5008" class="label">remove-physics</text>
+<text x="580" y="5025" class="target">Same tile; enable or remove its physics body</text>
+</g>
+<g class="route"><title>terrain-tile → add-tree → tree-particles. Same tile, while tree spawning is enabled</title>
+<path class="wire" d="M355 5072.5v0"/>
+<path class="wire" d="M326 5072.5H355"/>
+<g class="component"><title>public/planet-generator/terrain.js:477</title>
+<rect x="32" y="5059.5" width="294" height="26" rx="5"/>
+<text x="44" y="5077.5" class="actor">terrain-tile</text>
+</g>
+<path class="wire" d="M805 5072.5v0"/>
+<path class="wire" d="M805 5072.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:185</title>
+<rect x="834" y="5059.5" width="294" height="26" rx="5"/>
+<text x="846" y="5077.5" class="actor">tree-particles</text>
+</g>
+<path class="wire" d="M355 5072.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5072.5H805"/>
+<rect class="event" x="383" y="5049" width="394" height="47" rx="8"/>
+<text x="580" y="5069" class="label">add-tree</text>
+<text x="580" y="5086" class="target">Same tile, while tree spawning is enabled</text>
+</g>
+<g class="route"><title>No active game emitter → remove-tree → tree-particles. Tile listener exists; the terrain-tile emit is commented out</title>
+<path class="wire" d="M355 5141.5v0"/>
+<path class="wire" d="M326 5141.5H355"/>
+<g class="open"><title>No active game emitter</title>
+<rect x="32" y="5128.5" width="294" height="26" rx="5"/>
+<text x="44" y="5146.5" class="actor">No active game emitter</text>
+</g>
+<path class="wire" d="M805 5141.5v0"/>
+<path class="wire" d="M805 5141.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:185</title>
+<rect x="834" y="5128.5" width="294" height="26" rx="5"/>
+<text x="846" y="5146.5" class="actor">tree-particles</text>
+</g>
+<path class="wire" d="M355 5141.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5141.5H805"/>
+<rect class="event" x="383" y="5110" width="394" height="63" rx="8"/>
+<text x="580" y="5130" class="label">remove-tree</text>
+<text x="580" y="5147" class="target">Tile listener exists; the terrain-tile emit is</text>
+<text x="580" y="5163" class="target">commented out</text>
+</g>
+<g class="route"><title>hide-from-camera, select-cannon-side → object3DUpdated → instanced-mesh-member. Visibility changed on this entity; plug-in receives it if a member is attached</title>
+<path class="wire" d="M355 5203v32"/>
+<path class="wire" d="M326 5203H355"/>
+<g class="component"><title>public/planet-generator/terrain.js:339</title>
+<rect x="32" y="5190" width="294" height="26" rx="5"/>
+<text x="44" y="5208" class="actor">hide-from-camera</text>
+</g>
+<path class="wire" d="M326 5235H355"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:90</title>
+<rect x="32" y="5222" width="294" height="26" rx="5"/>
+<text x="44" y="5240" class="actor">select-cannon-side</text>
+</g>
+<path class="wire" d="M805 5219v0"/>
+<path class="wire" d="M805 5219H832" marker-end="url(#arrow)"/>
+<g class="runtime"><title>instanced-mesh-member</title>
+<rect x="834" y="5206" width="294" height="26" rx="5"/>
+<text x="846" y="5224" class="actor">instanced-mesh-member</text>
+</g>
+<path class="wire" d="M355 5219H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5219H805"/>
+<rect class="event" x="383" y="5187.5" width="394" height="63" rx="8"/>
+<text x="580" y="5207.5" class="label">object3DUpdated</text>
+<text x="580" y="5224.5" class="target">Visibility changed on this entity; plug-in receives it</text>
+<text x="580" y="5240.5" class="target">if a member is attached</text>
+</g>
+<g class="route"><title>A-Frame entity → object3dset → globe-nav-mesh, globe-nav-projected-mesh, globe-ocean-nav-mesh. Nav mesh entity; a Three.js object was attached</title>
+<path class="wire" d="M355 5313v0"/>
+<path class="wire" d="M326 5313H355"/>
+<g class="runtime"><title>A-Frame entity</title>
+<rect x="32" y="5300" width="294" height="26" rx="5"/>
+<text x="44" y="5318" class="actor">A-Frame entity</text>
+</g>
+<path class="wire" d="M805 5281v64"/>
+<path class="wire" d="M805 5281H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:316</title>
+<rect x="834" y="5268" width="294" height="26" rx="5"/>
+<text x="846" y="5286" class="actor">globe-nav-mesh</text>
+</g>
+<path class="wire" d="M805 5313H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:65</title>
+<rect x="834" y="5300" width="294" height="26" rx="5"/>
+<text x="846" y="5318" class="actor">globe-nav-projected-mesh</text>
+</g>
+<path class="wire" d="M805 5345H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ocean-navigation.js:103</title>
+<rect x="834" y="5332" width="294" height="26" rx="5"/>
+<text x="846" y="5350" class="actor">globe-ocean-nav-mesh</text>
+</g>
+<path class="wire" d="M355 5313H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5313H805"/>
+<rect class="event" x="383" y="5289.5" width="394" height="47" rx="8"/>
+<text x="580" y="5309.5" class="label">object3dset</text>
+<text x="580" y="5326.5" class="target">Nav mesh entity; a Three.js object was attached</text>
+</g>
+<g class="route"><title>gltf-model → model-loaded → model-loaded-bvh, ui-clicked, has-terrain-tile-physics. Own model entity; load mesh bounds or pending physics</title>
+<path class="wire" d="M355 5423v0"/>
+<path class="wire" d="M326 5423H355"/>
+<g class="runtime"><title>gltf-model</title>
+<rect x="32" y="5410" width="294" height="26" rx="5"/>
+<text x="44" y="5428" class="actor">gltf-model</text>
+</g>
+<path class="wire" d="M805 5391v64"/>
+<path class="wire" d="M805 5391H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/land-navigation.js:38</title>
+<rect x="834" y="5378" width="294" height="26" rx="5"/>
+<text x="846" y="5396" class="actor">model-loaded-bvh</text>
+</g>
+<path class="wire" d="M805 5423H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/hud.js:450</title>
+<rect x="834" y="5410" width="294" height="26" rx="5"/>
+<text x="846" y="5428" class="actor">ui-clicked</text>
+</g>
+<path class="wire" d="M805 5455H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:416</title>
+<rect x="834" y="5442" width="294" height="26" rx="5"/>
+<text x="846" y="5460" class="actor">has-terrain-tile-physics</text>
+</g>
+<path class="wire" d="M355 5423H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5423H805"/>
+<rect class="event" x="383" y="5399.5" width="394" height="47" rx="8"/>
+<text x="580" y="5419.5" class="label">model-loaded</text>
+<text x="580" y="5436.5" class="target">Own model entity; load mesh bounds or pending physics</text>
+</g>
+<g class="route"><title>gltf-model → model-loaded → grass-particles, tree-particles. Terrain tile or shared grass / tree mesh</title>
+<path class="wire" d="M355 5517v0"/>
+<path class="wire" d="M326 5517H355"/>
+<g class="runtime"><title>gltf-model</title>
+<rect x="32" y="5504" width="294" height="26" rx="5"/>
+<text x="44" y="5522" class="actor">gltf-model</text>
+</g>
+<path class="wire" d="M805 5501v32"/>
+<path class="wire" d="M805 5501H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:51</title>
+<rect x="834" y="5488" width="294" height="26" rx="5"/>
+<text x="846" y="5506" class="actor">grass-particles</text>
+</g>
+<path class="wire" d="M805 5533H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/terrain.js:185</title>
+<rect x="834" y="5520" width="294" height="26" rx="5"/>
+<text x="846" y="5538" class="actor">tree-particles</text>
+</g>
+<path class="wire" d="M355 5517H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5517H805"/>
+<rect class="event" x="383" y="5493.5" width="394" height="47" rx="8"/>
+<text x="580" y="5513.5" class="label">model-loaded</text>
+<text x="580" y="5530.5" class="target">Terrain tile or shared grass / tree mesh</text>
+</g>
+<g class="route"><title>gltf-model → model-loaded → draw-ship-indicator, draw-npc-indicator, setup-cannons. Marker model child or shared ship mesh</title>
+<path class="wire" d="M355 5611v0"/>
+<path class="wire" d="M326 5611H355"/>
+<g class="runtime"><title>gltf-model</title>
+<rect x="32" y="5598" width="294" height="26" rx="5"/>
+<text x="44" y="5616" class="actor">gltf-model</text>
+</g>
+<path class="wire" d="M805 5579v64"/>
+<path class="wire" d="M805 5579H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:1</title>
+<rect x="834" y="5566" width="294" height="26" rx="5"/>
+<text x="846" y="5584" class="actor">draw-ship-indicator</text>
+</g>
+<path class="wire" d="M805 5611H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/unit-selection.js:330</title>
+<rect x="834" y="5598" width="294" height="26" rx="5"/>
+<text x="846" y="5616" class="actor">draw-npc-indicator</text>
+</g>
+<path class="wire" d="M805 5643H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:29</title>
+<rect x="834" y="5630" width="294" height="26" rx="5"/>
+<text x="846" y="5648" class="actor">setup-cannons</text>
+</g>
+<path class="wire" d="M355 5611H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5611H805"/>
+<rect class="event" x="383" y="5587.5" width="394" height="47" rx="8"/>
+<text x="580" y="5607.5" class="label">model-loaded</text>
+<text x="580" y="5624.5" class="target">Marker model child or shared ship mesh</text>
+</g>
+<g class="route"><title>gltf-model → model-loaded → obb-attack-forward-wave, obb-attack-center-wave. Spawned fireball model child</title>
+<path class="wire" d="M355 5705v0"/>
+<path class="wire" d="M326 5705H355"/>
+<g class="runtime"><title>gltf-model</title>
+<rect x="32" y="5692" width="294" height="26" rx="5"/>
+<text x="44" y="5710" class="actor">gltf-model</text>
+</g>
+<path class="wire" d="M805 5689v32"/>
+<path class="wire" d="M805 5689H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/spell-attacks.js:36</title>
+<rect x="834" y="5676" width="294" height="26" rx="5"/>
+<text x="846" y="5694" class="actor">obb-attack-forward-wave</text>
+</g>
+<path class="wire" d="M805 5721H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/spell-attacks.js:193</title>
+<rect x="834" y="5708" width="294" height="26" rx="5"/>
+<text x="846" y="5726" class="actor">obb-attack-center-wave</text>
+</g>
+<path class="wire" d="M355 5705H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5705H805"/>
+<rect class="event" x="383" y="5681.5" width="394" height="47" rx="8"/>
+<text x="580" y="5701.5" class="label">model-loaded</text>
+<text x="580" y="5718.5" class="target">Spawned fireball model child</text>
+</g>
+<g class="route"><title>gltf-model → model-loaded → buildBoundsTree. Shared mesh or root terrain; registered by getBuildingLodHash and addTerrain</title>
+<path class="wire" d="M355 5782.5v0"/>
+<path class="wire" d="M326 5782.5H355"/>
+<g class="runtime"><title>gltf-model</title>
+<rect x="32" y="5769.5" width="294" height="26" rx="5"/>
+<text x="44" y="5787.5" class="actor">gltf-model</text>
+</g>
+<path class="wire" d="M805 5782.5v0"/>
+<path class="wire" d="M805 5782.5H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/planet-generator/scene-utilities.js</title>
+<rect x="834" y="5769.5" width="294" height="26" rx="5"/>
+<text x="846" y="5787.5" class="actor">buildBoundsTree</text>
+</g>
+<path class="wire" d="M355 5782.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5782.5H805"/>
+<rect class="event" x="383" y="5751" width="394" height="63" rx="8"/>
+<text x="580" y="5771" class="label">model-loaded</text>
+<text x="580" y="5788" class="target">Shared mesh or root terrain; registered by</text>
+<text x="580" y="5804" class="target">getBuildingLodHash and addTerrain</text>
+</g>
+<g class="route"><title>A-Frame scene → loaded → globe-movement-controls. Scene; inject controls if startup was deferred</title>
+<path class="wire" d="M355 5851.5v0"/>
+<path class="wire" d="M326 5851.5H355"/>
+<g class="runtime"><title>A-Frame scene</title>
+<rect x="32" y="5838.5" width="294" height="26" rx="5"/>
+<text x="44" y="5856.5" class="actor">A-Frame scene</text>
+</g>
+<path class="wire" d="M805 5851.5v0"/>
+<path class="wire" d="M805 5851.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:13</title>
+<rect x="834" y="5838.5" width="294" height="26" rx="5"/>
+<text x="846" y="5856.5" class="actor">globe-movement-controls</text>
+</g>
+<path class="wire" d="M355 5851.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5851.5H805"/>
+<rect class="event" x="383" y="5828" width="394" height="47" rx="8"/>
+<text x="580" y="5848" class="label">loaded</text>
+<text x="580" y="5865" class="target">Scene; inject controls if startup was deferred</text>
+</g>
+<g class="route"><title>A-Frame entity → loaded → look-at. Target entity, if it has not finished loading</title>
+<path class="wire" d="M355 5912.5v0"/>
+<path class="wire" d="M326 5912.5H355"/>
+<g class="runtime"><title>A-Frame entity</title>
+<rect x="32" y="5899.5" width="294" height="26" rx="5"/>
+<text x="44" y="5917.5" class="actor">A-Frame entity</text>
+</g>
+<path class="wire" d="M805 5912.5v0"/>
+<path class="wire" d="M805 5912.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/aframe-look-at-billboard-component.js:64</title>
+<rect x="834" y="5899.5" width="294" height="26" rx="5"/>
+<text x="846" y="5917.5" class="actor">look-at</text>
+</g>
+<path class="wire" d="M355 5912.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5912.5H805"/>
+<rect class="event" x="383" y="5889" width="394" height="47" rx="8"/>
+<text x="580" y="5909" class="label">loaded</text>
+<text x="580" y="5926" class="target">Target entity, if it has not finished loading</text>
+</g>
+<g class="route"><title>A-Frame scene → rendererresize → ui-clicked. Scene; refresh canvas bounds</title>
+<path class="wire" d="M355 5973.5v0"/>
+<path class="wire" d="M326 5973.5H355"/>
+<g class="runtime"><title>A-Frame scene</title>
+<rect x="32" y="5960.5" width="294" height="26" rx="5"/>
+<text x="44" y="5978.5" class="actor">A-Frame scene</text>
+</g>
+<path class="wire" d="M805 5973.5v0"/>
+<path class="wire" d="M805 5973.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/hud.js:450</title>
+<rect x="834" y="5960.5" width="294" height="26" rx="5"/>
+<text x="846" y="5978.5" class="actor">ui-clicked</text>
+</g>
+<path class="wire" d="M355 5973.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 5973.5H805"/>
+<rect class="event" x="383" y="5950" width="394" height="47" rx="8"/>
+<text x="580" y="5970" class="label">rendererresize</text>
+<text x="580" y="5987" class="target">Scene; refresh canvas bounds</text>
+</g>
+<g><rect x="20" y="6018" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="6045" class="number">06</text>
+<text x="82" y="6046" class="section">Browser and device inputs</text>
+</g>
+<g class="route"><title>Browser window → keydown, keyup → globe-keyboard-controls, globe-ship-controls, globe-moba-controls, align-with-projection, align-with-keyboard. Window; keyboard subscriptions while controls are active</title>
+<path class="wire" d="M355 6163v0"/>
+<path class="wire" d="M326 6163H355"/>
+<g class="runtime"><title>Browser window</title>
+<rect x="32" y="6150" width="294" height="26" rx="5"/>
+<text x="44" y="6168" class="actor">Browser window</text>
+</g>
+<path class="wire" d="M805 6099v128"/>
+<path class="wire" d="M805 6099H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:262</title>
+<rect x="834" y="6086" width="294" height="26" rx="5"/>
+<text x="846" y="6104" class="actor">globe-keyboard-controls</text>
+</g>
+<path class="wire" d="M805 6131H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="834" y="6118" width="294" height="26" rx="5"/>
+<text x="846" y="6136" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M805 6163H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:347</title>
+<rect x="834" y="6150" width="294" height="26" rx="5"/>
+<text x="846" y="6168" class="actor">globe-moba-controls</text>
+</g>
+<path class="wire" d="M805 6195H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:1</title>
+<rect x="834" y="6182" width="294" height="26" rx="5"/>
+<text x="846" y="6200" class="actor">align-with-projection</text>
+</g>
+<path class="wire" d="M805 6227H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/gamepad-and-keyboard.js:372</title>
+<rect x="834" y="6214" width="294" height="26" rx="5"/>
+<text x="846" y="6232" class="actor">align-with-keyboard</text>
+</g>
+<path class="wire" d="M355 6163H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6163H805"/>
+<rect class="event" x="383" y="6122" width="394" height="82" rx="8"/>
+<text x="580" y="6142" class="label">keydown</text>
+<text x="580" y="6161" class="label">keyup</text>
+<text x="580" y="6178" class="target">Window; keyboard subscriptions while controls are</text>
+<text x="580" y="6194" class="target">active</text>
+</g>
+<g class="route"><title>Browser window → blur, focus, contextmenu → globe-ship-controls, globe-moba-controls. Window; oncontextmenu is a shared property, not two simultaneous listeners</title>
+<path class="wire" d="M355 6307.5v0"/>
+<path class="wire" d="M326 6307.5H355"/>
+<g class="runtime"><title>Browser window</title>
+<rect x="32" y="6294.5" width="294" height="26" rx="5"/>
+<text x="44" y="6312.5" class="actor">Browser window</text>
+</g>
+<path class="wire" d="M805 6291.5v32"/>
+<path class="wire" d="M805 6291.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="834" y="6278.5" width="294" height="26" rx="5"/>
+<text x="846" y="6296.5" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M805 6323.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:347</title>
+<rect x="834" y="6310.5" width="294" height="26" rx="5"/>
+<text x="846" y="6328.5" class="actor">globe-moba-controls</text>
+</g>
+<path class="wire" d="M355 6307.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6307.5H805"/>
+<rect class="event" x="383" y="6257" width="394" height="101" rx="8"/>
+<text x="580" y="6277" class="label">blur</text>
+<text x="580" y="6296" class="label">focus</text>
+<text x="580" y="6315" class="label">contextmenu</text>
+<text x="580" y="6332" class="target">Window; oncontextmenu is a shared property, not two</text>
+<text x="580" y="6348" class="target">simultaneous listeners</text>
+</g>
+<g class="route"><title>Browser document → visibilitychange → globe-ship-controls, globe-moba-controls. Document; pause or resume controls</title>
+<path class="wire" d="M355 6404v0"/>
+<path class="wire" d="M326 6404H355"/>
+<g class="runtime"><title>Browser document</title>
+<rect x="32" y="6391" width="294" height="26" rx="5"/>
+<text x="44" y="6409" class="actor">Browser document</text>
+</g>
+<path class="wire" d="M805 6388v32"/>
+<path class="wire" d="M805 6388H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:38</title>
+<rect x="834" y="6375" width="294" height="26" rx="5"/>
+<text x="846" y="6393" class="actor">globe-ship-controls</text>
+</g>
+<path class="wire" d="M805 6420H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/globe-controls.js:347</title>
+<rect x="834" y="6407" width="294" height="26" rx="5"/>
+<text x="846" y="6425" class="actor">globe-moba-controls</text>
+</g>
+<path class="wire" d="M355 6404H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6404H805"/>
+<rect class="event" x="383" y="6380.5" width="394" height="47" rx="8"/>
+<text x="580" y="6400.5" class="label">visibilitychange</text>
+<text x="580" y="6417.5" class="target">Document; pause or resume controls</text>
+</g>
+<g class="route"><title>DOM click path → click → globe-keyboard-controls, switch-to-land-camera, scene onclick. Document (pointer lock), window (guarded camera switch), scene (music if enabled)</title>
+<path class="wire" d="M355 6498v0"/>
+<path class="wire" d="M326 6498H355"/>
+<g class="runtime"><title>DOM click path</title>
+<rect x="32" y="6485" width="294" height="26" rx="5"/>
+<text x="44" y="6503" class="actor">DOM click path</text>
+</g>
+<path class="wire" d="M805 6466v64"/>
+<path class="wire" d="M805 6466H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:262</title>
+<rect x="834" y="6453" width="294" height="26" rx="5"/>
+<text x="846" y="6471" class="actor">globe-keyboard-controls</text>
+</g>
+<path class="wire" d="M805 6498H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/ship-combat.js:308</title>
+<rect x="834" y="6485" width="294" height="26" rx="5"/>
+<text x="846" y="6503" class="actor">switch-to-land-camera</text>
+</g>
+<path class="wire" d="M805 6530H832" marker-end="url(#arrow)"/>
+<g class="hook"><title>public/iframe-planet-generator.html</title>
+<rect x="834" y="6517" width="294" height="26" rx="5"/>
+<text x="846" y="6535" class="actor">scene onclick</text>
+</g>
+<path class="wire" d="M355 6498H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6498H805"/>
+<rect class="event" x="383" y="6466.5" width="394" height="63" rx="8"/>
+<text x="580" y="6486.5" class="label">click</text>
+<text x="580" y="6503.5" class="target">Document (pointer lock), window (guarded camera</text>
+<text x="580" y="6519.5" class="target">switch), scene (music if enabled)</text>
+</g>
+<g class="route"><title>Browser document → mousemove → globe-keyboard-controls. Document; pointer-lock rotation</title>
+<path class="wire" d="M355 6583.5v0"/>
+<path class="wire" d="M326 6583.5H355"/>
+<g class="runtime"><title>Browser document</title>
+<rect x="32" y="6570.5" width="294" height="26" rx="5"/>
+<text x="44" y="6588.5" class="actor">Browser document</text>
+</g>
+<path class="wire" d="M805 6583.5v0"/>
+<path class="wire" d="M805 6583.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:262</title>
+<rect x="834" y="6570.5" width="294" height="26" rx="5"/>
+<text x="846" y="6588.5" class="actor">globe-keyboard-controls</text>
+</g>
+<path class="wire" d="M355 6583.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6583.5H805"/>
+<rect class="event" x="383" y="6560" width="394" height="47" rx="8"/>
+<text x="580" y="6580" class="label">mousemove</text>
+<text x="580" y="6597" class="target">Document; pointer-lock rotation</text>
+</g>
+<g class="route"><title>Browser window → mousewheel → look-at-box. Window; handler checks that the target is the canvas</title>
+<path class="wire" d="M355 6644.5v0"/>
+<path class="wire" d="M326 6644.5H355"/>
+<g class="runtime"><title>Browser window</title>
+<rect x="32" y="6631.5" width="294" height="26" rx="5"/>
+<text x="44" y="6649.5" class="actor">Browser window</text>
+</g>
+<path class="wire" d="M805 6644.5v0"/>
+<path class="wire" d="M805 6644.5H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/scene-utilities.js:493</title>
+<rect x="834" y="6631.5" width="294" height="26" rx="5"/>
+<text x="846" y="6649.5" class="actor">look-at-box</text>
+</g>
+<path class="wire" d="M355 6644.5H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6644.5H805"/>
+<rect class="event" x="383" y="6621" width="394" height="47" rx="8"/>
+<text x="580" y="6641" class="label">mousewheel</text>
+<text x="580" y="6658" class="target">Window; handler checks that the target is the canvas</text>
+</g>
+<g class="route"><title>Browser window → resize, scroll → ui-clicked. Window; refresh canvas bounds</title>
+<path class="wire" d="M355 6715v0"/>
+<path class="wire" d="M326 6715H355"/>
+<g class="runtime"><title>Browser window</title>
+<rect x="32" y="6702" width="294" height="26" rx="5"/>
+<text x="44" y="6720" class="actor">Browser window</text>
+</g>
+<path class="wire" d="M805 6715v0"/>
+<path class="wire" d="M805 6715H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/hud.js:450</title>
+<rect x="834" y="6702" width="294" height="26" rx="5"/>
+<text x="846" y="6720" class="actor">ui-clicked</text>
+</g>
+<path class="wire" d="M355 6715H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6715H805"/>
+<rect class="event" x="383" y="6682" width="394" height="66" rx="8"/>
+<text x="580" y="6702" class="label">resize</text>
+<text x="580" y="6721" class="label">scroll</text>
+<text x="580" y="6738" class="target">Window; refresh canvas bounds</text>
+</g>
+<g class="route"><title>Scene canvas → touchstart, touchmove, mousemove, click → ui-clicked. Canvas; track intersections and queue a UI click</title>
+<path class="wire" d="M355 6814v0"/>
+<path class="wire" d="M326 6814H355"/>
+<g class="runtime"><title>Scene canvas</title>
+<rect x="32" y="6801" width="294" height="26" rx="5"/>
+<text x="44" y="6819" class="actor">Scene canvas</text>
+</g>
+<path class="wire" d="M805 6814v0"/>
+<path class="wire" d="M805 6814H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/planet-generator/hud.js:450</title>
+<rect x="834" y="6801" width="294" height="26" rx="5"/>
+<text x="846" y="6819" class="actor">ui-clicked</text>
+</g>
+<path class="wire" d="M355 6814H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6814H805"/>
+<rect class="event" x="383" y="6762" width="394" height="104" rx="8"/>
+<text x="580" y="6782" class="label">touchstart</text>
+<text x="580" y="6801" class="label">touchmove</text>
+<text x="580" y="6820" class="label">mousemove</text>
+<text x="580" y="6839" class="label">click</text>
+<text x="580" y="6856" class="target">Canvas; track intersections and queue a UI click</text>
+</g>
+<g class="route"><title>nipplejs joysticks → move, end → globe-nipple-controls. Move / look joystick instances; device callbacks, not entity events</title>
+<path class="wire" d="M355 6921v0"/>
+<path class="wire" d="M326 6921H355"/>
+<g class="runtime"><title>nipplejs joysticks</title>
+<rect x="32" y="6908" width="294" height="26" rx="5"/>
+<text x="44" y="6926" class="actor">nipplejs joysticks</text>
+</g>
+<path class="wire" d="M805 6921v0"/>
+<path class="wire" d="M805 6921H832" marker-end="url(#arrow)"/>
+<g class="component"><title>public/spherical-look-controls.js:372</title>
+<rect x="834" y="6908" width="294" height="26" rx="5"/>
+<text x="846" y="6926" class="actor">globe-nipple-controls</text>
+</g>
+<path class="wire" d="M355 6921H381" marker-end="url(#arrow)"/><path class="wire" d="M777 6921H805"/>
+<rect class="event" x="383" y="6880" width="394" height="82" rx="8"/>
+<text x="580" y="6900" class="label">move</text>
+<text x="580" y="6919" class="label">end</text>
+<text x="580" y="6936" class="target">Move / look joystick instances; device callbacks, not</text>
+<text x="580" y="6952" class="target">entity events</text>
+</g>
+<g><rect x="20" y="6983" width="1120" height="42" rx="5" fill="#18374c"/>
+<text x="36" y="7010" class="number">07</text>
+<text x="82" y="7011" class="section">Other registrations · no direct named event endpoint</text>
+</g>
+<g><title>public/planet-generator/hud.js:49</title>
+<text x="36" y="7053" class="actor">active-unit-marker</text>
+</g>
+<g><title>public/planet-generator/hud.js:1</title>
+<text x="410" y="7053" class="actor">active-unit-marker (system)</text>
+</g>
+<g><title>public/aframe-look-at-billboard-component.js:190</title>
+<text x="784" y="7053" class="actor">billboard</text>
+</g>
+<g><title>public/planet-generator/buildings-and-ports.js:1</title>
+<text x="36" y="7076" class="actor">building (system)</text>
+</g>
+<g><title>public/planet-generator/projectiles-and-health.js:53</title>
+<text x="410" y="7076" class="actor">cannon-ball-flight</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:620</title>
+<text x="784" y="7076" class="actor">cannonball-collider-water</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:418</title>
+<text x="36" y="7099" class="actor">cannonball-damage</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:542</title>
+<text x="410" y="7099" class="actor">cannonball-hit-ready</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:522</title>
+<text x="784" y="7099" class="actor">cannonball-hit-ready (system)</text>
+</g>
+<g><title>public/planet-generator/hud.js:722</title>
+<text x="36" y="7122" class="actor">click-manager</text>
+</g>
+<g><title>public/planet-generator/hud.js:60</title>
+<text x="410" y="7122" class="actor">coin-purse</text>
+</g>
+<g><title>public/planet-generator/damage-particles.js:73</title>
+<text x="784" y="7122" class="actor">damage-particles</text>
+</g>
+<g><title>public/planet-generator/damage-particles.js:52</title>
+<text x="36" y="7145" class="actor">damage-particles (system)</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:475</title>
+<text x="410" y="7145" class="actor">despawn</text>
+</g>
+<g><title>public/planet-generator/gamepad-and-keyboard.js:143</title>
+<text x="784" y="7145" class="actor">dpad-gamepad (system)</text>
+</g>
+<g><title>public/planet-generator/unit-selection.js:304</title>
+<text x="36" y="7168" class="actor">draw-npc-indicator (system)</text>
+</g>
+<g><title>public/planet-generator/projectiles-and-health.js:424</title>
+<text x="410" y="7168" class="actor">follow-entity</text>
+</g>
+<g><title>public/planet-generator/buildings-and-ports.js:51</title>
+<text x="784" y="7168" class="actor">ghost-building</text>
+</g>
+<g><title>public/planet-generator/scene-utilities.js:337</title>
+<text x="36" y="7191" class="actor">globe-gravity</text>
+</g>
+<g><title>public/planet-generator/land-navigation.js:110</title>
+<text x="410" y="7191" class="actor">globe-nav (system)</text>
+</g>
+<g><title>public/planet-generator/land-navigation.js:10</title>
+<text x="784" y="7191" class="actor">globe-nav-projected (system)</text>
+</g>
+<g><title>public/planet-generator/scene-utilities.js:263</title>
+<text x="36" y="7214" class="actor">globe-networked-instanced-mesh-member</text>
+</g>
+<g><title>public/planet-generator/ocean-navigation.js:6</title>
+<text x="410" y="7214" class="actor">globe-ocean-nav (system)</text>
+</g>
+<g><title>public/planet-generator/projectiles-and-health.js:345</title>
+<text x="784" y="7214" class="actor">gold-coin-movement</text>
+</g>
+<g><title>public/planet-generator/projectiles-and-health.js:384</title>
+<text x="36" y="7237" class="actor">handle-shadow-parameter</text>
+</g>
+<g><title>public/planet-generator/hud.js:729</title>
+<text x="410" y="7237" class="actor">health-bar</text>
+</g>
+<g><title>public/planet-generator/terrain.js:318</title>
+<text x="784" y="7237" class="actor">hide-from-camera (system)</text>
+</g>
+<g><title>public/planet-generator/terrain.js:388</title>
+<text x="36" y="7260" class="actor">hide-trees-from-camera</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:453</title>
+<text x="410" y="7260" class="actor">initial-velocity</text>
+</g>
+<g><title>public/planet-generator/hud.js:760</title>
+<text x="784" y="7260" class="actor">mana-bar</text>
+</g>
+<g><title>public/planet-generator/npc-behavior.js:234</title>
+<text x="36" y="7283" class="actor">npc-faction</text>
+</g>
+<g><title>public/planet-generator/hud.js:221</title>
+<text x="410" y="7283" class="actor">npc-finder (system)</text>
+</g>
+<g><title>public/planet-generator/spell-attacks.js:372</title>
+<text x="784" y="7283" class="actor">obb-attack-zone</text>
+</g>
+<g><title>public/planet-generator/orthographic-cameras.js:1</title>
+<text x="36" y="7306" class="actor">orthographic-camera</text>
+</g>
+<g><title>public/planet-generator/orthographic-cameras.js:24</title>
+<text x="410" y="7306" class="actor">orthographic-camera-building</text>
+</g>
+<g><title>public/planet-generator/npc-behavior.js:241</title>
+<text x="784" y="7306" class="actor">pirate-aim</text>
+</g>
+<g><title>public/planet-generator/hud.js:336</title>
+<text x="36" y="7329" class="actor">pirate-finder (system)</text>
+</g>
+<g><title>public/planet-generator/buildings-and-ports.js:215</title>
+<text x="410" y="7329" class="actor">pirate-port (system)</text>
+</g>
+<g><title>public/planet-generator/hud.js:443</title>
+<text x="784" y="7329" class="actor">play-all-animations</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:490</title>
+<text x="36" y="7352" class="actor">port-show</text>
+</g>
+<g><title>public/planet-generator/projected-texture.js:3</title>
+<text x="410" y="7352" class="actor">projected-texture</text>
+</g>
+<g><title>public/planet-generator/ship-combat.js:1</title>
+<text x="784" y="7352" class="actor">respawn</text>
+</g>
+<g><title>public/planet-generator/npc-behavior.js:2</title>
+<text x="36" y="7375" class="actor">set-building-id</text>
+</g>
+<g><title>public/planet-generator/projectiles-and-health.js:406</title>
+<text x="410" y="7375" class="actor">set-follow-id</text>
+</g>
+<g><title>public/planet-generator/world-building.js:389</title>
+<text x="784" y="7375" class="actor">terrain-folder-optimization</text>
+</g>
+<g><title>public/planet-generator/terrain.js:457</title>
+<text x="36" y="7398" class="actor">terrain-tile (system)</text>
+</g>
+<g><title>public/planet-generator/terrain.js:126</title>
+<text x="410" y="7398" class="actor">tree-particles (system)</text>
+</g>
+<g><title>public/planet-generator/terrain.js:153</title>
+<text x="784" y="7398" class="actor">tree-regrow</text>
+</g>
+<g><title>public/planet-generator/terrain.js:372</title>
+<text x="36" y="7421" class="actor">update-npc-position-entity</text>
+</g>
+<g><title>public/planet-generator/globe-controls.js:324</title>
+<text x="410" y="7421" class="actor">update-wizard-position-entity</text>
+</g>
+<g><title>public/planet-generator/spell-attacks.js:350</title>
+<text x="784" y="7421" class="actor">wizard-mana</text>
+</g>
+</svg>

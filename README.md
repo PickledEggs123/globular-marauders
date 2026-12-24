@@ -16,6 +16,15 @@ Server logs are written to the console and appended to `app.log` in the working 
 Set `LOG_FILE` to change the file path; its directory must be writable. Container-local
 logs are ephemeral unless the path is backed by persistent storage.
 
+### A-Frame component events
+
+[Open the event graph (SVG)](docs/aframe-component-events.svg). Read left to right: emitter → event and dispatch target → listener.
+The graph covers the planet-generator scene and shared spherical controls. It marks browser, engine and network boundaries,
+and distinguishes missing listeners from components that communicate by direct calls rather than events.
+
+To update it, edit the routes in `docs/generate-aframe-event-graph.mjs` and run `node docs/generate-aframe-event-graph.mjs`.
+Use `--check` to check literal event coverage and verify the committed SVG without rewriting it. Dynamic names and target selection are traced by hand.
+
 # The game
 ![Near Homeworld](images/MainGame1.png)
 ![Near County Level World](images/MainGame2.png)
