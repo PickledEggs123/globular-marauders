@@ -77,6 +77,36 @@
         #my-interface {
             pointer-events: visible;
         }
+        #planet-controls {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            max-width: min(28rem, calc(100% - 1rem));
+            color: white;
+            background: #202936;
+            border-radius: 0.5rem;
+            font: 0.9rem/1.4 system-ui, sans-serif;
+            pointer-events: auto;
+        }
+        #planet-controls summary {
+            padding: 0.5rem 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #planet-controls .controls-list {
+            max-height: 65vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 0 0.75rem;
+        }
+        #planet-controls dl {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 0.4rem 0.75rem;
+        }
+        #planet-controls dd {
+            margin: 0;
+        }
         .host-span {
             border-radius: 8px;
             pointer-events: none;
@@ -190,6 +220,7 @@
         </a-entity>
     </a-scene>
     <div id="dom-overlay">
+        <div id="planet-controls"></div>
         <section id="my-interface" style="display: inline-block; background: lavenderblush; position: absolute; left: -9999px; color: #333; border-radius: 1em; padding: 1em; margin: 0; accent-color: hotpink;">
             <div class="actions">
                 <button id="mic-btn" type="button" class="button">Mute Mic</button>

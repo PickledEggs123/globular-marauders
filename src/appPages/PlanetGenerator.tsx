@@ -1,8 +1,10 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import '../App.scss';
 import {WebsiteDrawer2} from "../Drawer";
+import PlanetControls from "./PlanetGenerator/PlanetControls";
 import {
     Button,
     Card,
@@ -58,7 +60,17 @@ export const PlanetGenerator = ({children}: {children: React.ReactNode}) => {
     const [loadMessage, setLoadMessage] = useState<string>("No data loaded...");
     const classes = useStyles();
     const iframeRef = useRef<HTMLIFrameElement | null>(null);
+    const [controlsRoot, setControlsRoot] = useState<HTMLElement | null>(null);
 
+    useEffect(() => {
+        const iframe = iframeRef.current;
+        if (!iframe) return;
+
+        const findControlsRoot = () => setControlsRoot(iframe.contentDocument?.getElementById("planet-controls") ?? null);
+        findControlsRoot();
+        iframe.addEventListener("load", findControlsRoot);
+        return () => iframe.removeEventListener("load", findControlsRoot);
+    }, []);
 
     const Uint8ToBase64 = (u8Arr: Uint8Array): string => {
         const CHUNK_SIZE = 0x8000;
@@ -432,6 +444,7 @@ export const PlanetGenerator = ({children}: {children: React.ReactNode}) => {
                                     <iframe title="3d game" className={classes.responsiveIframe} ref={iframeRef} allowFullScreen="yes"
                                             allowvr="yes"
                                             src="/iframe-planet-generator.html"/>
+                                    {controlsRoot && createPortal(<PlanetControls/>, controlsRoot)}
                                     {children}
                                 </CardContent>
                             </Card>
