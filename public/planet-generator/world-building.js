@@ -345,9 +345,12 @@ function addWizardNpc() {
 }
 
 function addTerrain(item) {
-    const [str, collidable, navmesh, ocean, oceanNavmesh, vertex, projected, physics] = JSON.parse(item);
+    const [base64Url, collidable, navmesh, ocean, oceanNavmesh, vertex, projected, physics] = JSON.parse(item);
+    // The glTF loader needs a standard Base64 data URL, not the URL-safe transport alphabet.
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const dataUrl = `data:model/gltf-binary;base64,${base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")}`;
     const rootTerrain = document.createElement("a-entity");
-    rootTerrain.setAttribute("gltf-model", str);
+    rootTerrain.setAttribute("gltf-model", dataUrl);
     rootTerrain.addEventListener("model-loaded", buildBoundsTree);
     rootTerrain.setAttribute("position", "0 0 0");
     rootTerrain.setAttribute("shadow", "");

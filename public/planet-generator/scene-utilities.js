@@ -454,8 +454,8 @@ AFRAME.registerComponent('cursor-updater', {
                 e.detail.intersectedEl.emit(eType, e);
 
             } else if (goToSea) {
-                document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: true});
-                document.querySelector("[camera]").setAttribute("align-with-gamepad__switch", {enabled: true});
+                document.querySelector("[camera]").setAttribute("align-with-gamepad", {enabled: false});
+                document.querySelector("[camera]").setAttribute("align-with-gamepad__switch", {enabled: false});
 
                 const arr = [
                     document.querySelector("#left-cannon-fire"),

@@ -322,11 +322,15 @@ AFRAME.registerComponent('align-with-gamepad', {
             if (c && c.onMouseClick) {
                 c.onMouseClick(event);
             } else {
-                if (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.R_SHOULDER_1) {
+                const isShip = scene.components['coin-purse'].getUnit().includes("ship");
+                if (!isShip && event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.R_SHOULDER_1) {
                     el.emit("npc-trigger", event);
                 } else if (
-                    (event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.L_SHOULDER_1) ||
-                    (event.detail instanceof MouseEvent && event.detail.button === 2)
+                    !isShip &&
+                    (
+                        event.detail instanceof GamepadButtonEvent && event.detail.index === GamepadButton.L_SHOULDER_1 ||
+                        event.detail instanceof MouseEvent && event.detail.button === 2
+                    )
                 ) {
                     el.emit("npc-switch", event);
                 } else if (selectCannonSide) {
