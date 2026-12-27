@@ -4,6 +4,7 @@
       <w>Dupdated</w>
       <w>dpad</w>
       <w>firebaseapp</w>
+      <w>gamepadbuttondown</w>
       <w>healthbar</w>
       <w>manabar</w>
       <w>meshoptDecoderPath</w>
@@ -13,6 +14,7 @@
       <w>obbs</w>
       <w>piratesloop</w>
       <w>potpack</w>
+      <w>spacebar</w>
       <w>trimesh</w>
     </words>
   </dictionary>

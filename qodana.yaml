@@ -11,7 +11,17 @@ version: "1.0"
 
 #Specify inspection profile for code analysis
 profile:
-  name: qodana.starter
+  base:
+    name: qodana.starter
+  inspections:
+    - group: ALL
+      ignore:
+        - "public/ammo.*"
+        - "public/basis_transcoder.*"
+        - "public/*polyfill.*"
+        - "public/*umd.*"
+        - "public/*min.js"
+        - "public/*shims.*"
 
 #Enable inspections
 #include:

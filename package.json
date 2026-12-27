@@ -21,7 +21,7 @@
     "compression": "^1.7.4",
     "firebase": "^11.10.0",
     "firebase-admin": "^14.5.0",
-    "next": "^16.4.2",
+    "next": "^16.5.3",
     "next-ws": "^2.2.19",
     "nuka-carousel": "^8.2.0",
     "octree-es": "^1.0.0",
@@ -76,7 +76,6 @@
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@types/seedrandom": "^3.0.8",
-    "@types/sinon": "^10.0.0",
     "@types/sockjs-client": "^1.5.0",
     "@types/three": "^0.158.2",
     "@types/ws": "^8.18.1",
@@ -89,7 +88,6 @@
     "nyc": "^17.1.0",
     "react-router-dom": "^6.3.0",
     "react-svg-loader": "^3.0.3",
-    "sinon": "^10.0.0",
     "ts-loader": "^9.5.2",
     "webpack-cli": "^6.0.1"
   }

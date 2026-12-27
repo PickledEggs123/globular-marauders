@@ -811,7 +811,7 @@ AFRAME.registerComponent('globe-gamepad-controls', {
     if (this.data.enabled && gamepad) {
 
       // Fire DOM events for button state changes.
-      for (var i = 0; i < gamepad.buttons.length; i++) {
+      for (let i = 0; i < gamepad.buttons.length; i++) {
         if (gamepad.buttons[i].pressed && !this.buttons[i]) {
           this.emit(new GamepadButtonEvent('gamepadbuttondown', i, gamepad.buttons[i]));
         } else if (!gamepad.buttons[i].pressed && this.buttons[i]) {
@@ -903,7 +903,7 @@ AFRAME.registerComponent('globe-gamepad-controls', {
   },
 
   /**
-   * Returns state of the given axis. Axes are labelled 0-N, where 0-1 will
+   * Returns state of the given axis. Axes are labeled 0-N, where 0-1 will
    * represent X/Y on the first joystick, and 2-3 X/Y on the second.
    * @param  {number} index The axis (0-N) for which to find state.
    * @return {number} On the interval [-1,1].
