@@ -22,6 +22,11 @@ exclude:
   - name: Disable Public Lib
     paths:
       - /public/lib/*
+      - /public/meshes/*
+      - /public/images/*
+      - /node_modules/*
+      - /docs/*
+      - /src/firebase/*
 
 #Execute shell command before Qodana execution (Applied in CI/CD pipeline)
 #bootstrap: sh ./prepare-qodana.sh
