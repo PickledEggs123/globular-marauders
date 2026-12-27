@@ -19,9 +19,15 @@ profile:
         - "public/ammo.*"
         - "public/basis_transcoder.*"
         - "public/*polyfill.*"
+        - "public/*module.*"
         - "public/*umd.*"
         - "public/*min.js"
         - "public/*shims.*"
+        - "public/three*.js"
+        - "public/*.cjs"
+        - "public/aframe-*"
+        - "public/*-aframe*"
+        - "public/potpack.js"
 
 #Enable inspections
 #include:
