@@ -50,6 +50,7 @@ AFRAME.registerComponent('globe-movement-controls', {
     this.lastUpVector = null;
     this.lastQuaternion = null;
     this.baseQuaternion = null;
+    this.clickableEls = el.sceneEl.getElementsByClassName('clickable');
 
     // Navigation
     this.navGroup = null;
@@ -126,6 +127,12 @@ AFRAME.registerComponent('globe-movement-controls', {
     const end = new THREE.Vector3();
     const clampedEnd = new THREE.Vector3();
     const cameraOffset = new THREE.Vector3();
+    const planetCenter = new THREE.Vector3();
+    const localCenter = new THREE.Vector3();
+    const groundRaycaster = new THREE.Raycaster();
+    groundRaycaster.firstHitOnly = true;
+    const groundObjects = [];
+    const groundHits = [];
 
     return function (t, dt) {
       if (!this.data.planet) return;
@@ -190,12 +197,15 @@ AFRAME.registerComponent('globe-movement-controls', {
       // } else
         if (velocityCtrl) {
         let dt = timeDelta / 1000;
-        let playerPos = this.el.object3D.position;
-        let planetPos = this.data.planet.object3D.position;
+        const playerPos = el.object3D.position;
+        const parent = el.object3D.parent;
+        data.planet.object3D.getWorldPosition(planetCenter);
+        localCenter.copy(planetCenter);
+        if (parent) parent.worldToLocal(localCenter);
 
         // 1. CALCULATE UP VECTOR (Gravity direction)
         // Direction from planet center to player represents the local "Up"
-        let upVector = new THREE.Vector3().subVectors(playerPos, planetPos).normalize();
+        const upVector = new THREE.Vector3().subVectors(playerPos, localCenter).normalize();
 
         // 2. PROCESS WASD INPUTS Relative to Camera View
         // this.moveVector.set(0, 0, 0);
@@ -239,15 +249,26 @@ AFRAME.registerComponent('globe-movement-controls', {
 
           // Move the player point
           playerPos.addScaledVector(this.moveVector, this.data.speed * dt);
-          upVector = new THREE.Vector3().subVectors(playerPos, planetPos).normalize();
         }
 
         // 5. SNAP TO PLANET SURFACE (Fake Gravity)
-        // Replace '20.5' with your planet's radius + camera height offset (e.g., radius 20 + 0.5 height)
-        let desiredDistance = this.data.radius + 1.6;
+        // Probe from one radius above the new rig position down to the planet center.
+        const {origin, direction} = groundRaycaster.ray;
+        el.object3D.getWorldPosition(origin);
+        direction.subVectors(planetCenter, origin).normalize();
+        origin.addScaledVector(direction, -data.radius);
+        groundRaycaster.far = origin.distanceTo(planetCenter);
 
-        // Force player onto the surface shell
-        playerPos.copy(planetPos).addScaledVector(upVector, desiredDistance);
+        groundObjects.push(data.planet.object3D);
+        for (const target of this.clickableEls) {
+          if (target !== data.planet && target.object3D) groundObjects.push(target.object3D);
+        }
+        groundRaycaster.intersectObjects(groundObjects, true, groundHits);
+        const surfaceRadius = groundHits.length ? groundHits[0].point.distanceTo(planetCenter) + 10 : data.radius;
+        groundObjects.length = groundHits.length = 0;
+
+        playerPos.copy(planetCenter).addScaledVector(direction, -(surfaceRadius + 1.6));
+        if (parent) parent.worldToLocal(playerPos);
       }
 
     };
