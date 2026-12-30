@@ -7,9 +7,10 @@
     <script src="/keyboard.polyfill.js"></script>
     <script src="/nipplejs.js"></script>
     <script src="/spherical-look-controls.js"></script>
+    <script src="/max-pixel-ratio.js"></script>
 </head>
 <body>
-<a-scene>
+<a-scene pixel-ratio="1" renderer="maxCanvasWidth: 512; maxCanvasHeight: 512;">
     <!-- The Planet (Sphere radius 20) -->
     <a-sphere id="myPlanet" position="0 0 0" radius="20" color="orange"></a-sphere>
 
