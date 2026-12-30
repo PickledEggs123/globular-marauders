@@ -24,7 +24,7 @@ AFRAME.registerComponent('globe-movement-controls', {
     lookSpeed: { type: 'number', default: 0.002 },
     radius: {type: 'number', default: 20 },
     enabled:            { default: true },
-    controls:           { default: ['globe-gamepad', 'globe-trackpad', 'globe-touch', 'globe-nipple', 'globe-keyboard'] },
+    controls:           { default: ['globe-gamepad', 'globe-trackpad', 'globe-touch', 'globe-keyboard'] },
     fly:                { default: false },
     constrainToNavMesh: { default: false },
     camera:             { default: '[globe-movement-controls] [camera]', type: 'selector' }
