@@ -344,6 +344,32 @@ function addWizardNpc() {
     return rootNpc;
 }
 
+/**
+ * Force opacity on ocean to optimize performance
+ */
+AFRAME.registerComponent('debug-model-opacity', {
+    schema: {type: "number", default: 1.0},
+    init: function () {
+        this.update = this.update.bind(this);
+        this.el.addEventListener('model-loaded', this.update);
+    },
+    remove: function () {
+        this.el.removeEventListener('model-loaded', this.update);
+    },
+    update: function () {
+        const mesh = this.el.getObject3D('mesh');
+        const data = this.data;
+        if (!mesh) { return; }
+        mesh.traverse(function (node) {
+            if (node.isMesh) {
+                node.material.opacity = data;
+                node.material.transparent = data < 1.0;
+                node.material.needsUpdate = true;
+            }
+        });
+    }
+});
+
 function addTerrain(item) {
     const [base64Url, collidable, navmesh, ocean, oceanNavmesh, vertex, projected, physics] = JSON.parse(item);
     // The glTF loader needs a standard Base64 data URL, not the URL-safe transport alphabet.
@@ -371,6 +397,7 @@ function addTerrain(item) {
     } else if (ocean) {
         // transparent ocean
         // do nothing
+        rootTerrain.setAttribute("model-opacity", "");
         rootTerrain.setAttribute("go-to-sea", "");
     } else if (physics) {
         // physics ocean bottom

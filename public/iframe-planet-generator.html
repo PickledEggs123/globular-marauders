@@ -190,7 +190,7 @@
         <a-entity id="terrain" terrain-folder-optimization>
             <a-sphere id="myPlanet" position="0 0 0" radius="20" color="orange"></a-sphere>
         </a-entity>
-        <a-entity id="grass-mesh" gltf-model="/meshes/Model_Redo/Grass/Grass.glb" model-loaded-bvh instanced-mesh="capacity: 20480; positioning: world;"></a-entity>
+        <a-entity id="grass-mesh" gltf-model="/meshes/EpicStore/grass/SM_Grass_Clump.glb" model-loaded-bvh instanced-mesh="capacity: 20480; positioning: world;"></a-entity>
         <a-entity id="camera-rig" globe-movement-controls="enabled: true; planet: #myPlanet; radius: 115" position="0 115 0" networked="template: #avatar-template; attachTemplateToLocal: false;">
             <a-entity camera position="0 0 0" cursor-updater cursor="rayOrigin: entity; downEvents: npc-trigger,npc-switch;" raycaster="far: 50; interval: 100; objects: .clickable; enabled: true;" align-with-gamepad="enabled: false; key: R_SHOULDER_1;" align-with-gamepad__switch="enabled: false; key: L_SHOULDER_1;">
                 <a-cursor color="white" radius="0.01" position="0 0 -1" rotation="0 0 0" scale="1 1 1" align-with-projection="wizardShow: false;"></a-cursor>

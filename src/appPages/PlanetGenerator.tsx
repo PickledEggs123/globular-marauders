@@ -48,7 +48,7 @@ const STATIC_MODELS: [type: string, url: string, networked: boolean][] = [
     ["TEEPEE6", buildingLods("/meshes/9pack_files/files/reed_hut_07_export/export/mesh/hut.glb"), true],
     ["TEEPEE7", buildingLods("/meshes/9pack_files/files/platform_export/export/mesh/platform.glb"), true],
     ["TEEPEE8", buildingLods("/meshes/9pack_files/files/shelter_export/export/mesh/shelter.glb"), true],
-    ["TREE", "/meshes/Model_Redo/stylished_fir/Tree.glb", true],
+    ["TREE", "/meshes/EpicStore/tree/tree.glb", true],
     ["PORT", buildingLods("/meshes/Model_Redo/Port/Port.glb"), true],
     ["HOUSE", buildingLods("/meshes/Model_Redo/House/House.glb"), true],
     ["TEMPLE", buildingLods("/meshes/Model_Redo/Temple/Temple.glb"), true],
