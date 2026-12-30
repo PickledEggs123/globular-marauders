@@ -23,6 +23,7 @@ AFRAME.registerComponent('globe-movement-controls', {
     speed: { type: 'number', default: 5 },
     lookSpeed: { type: 'number', default: 0.002 },
     radius: {type: 'number', default: 20 },
+    aboveSurface: {type: 'number', default: 5 },
     enabled:            { default: true },
     controls:           { default: ['globe-gamepad', 'globe-trackpad', 'globe-touch', 'globe-nipple', 'globe-keyboard'] },
     fly:                { default: false },
@@ -50,7 +51,7 @@ AFRAME.registerComponent('globe-movement-controls', {
     this.lastUpVector = null;
     this.lastQuaternion = null;
     this.baseQuaternion = null;
-    this.clickableEls = el.sceneEl.getElementsByClassName('clickable');
+    this.clickableEls = [];
 
     // Navigation
     this.navGroup = null;
@@ -148,54 +149,24 @@ AFRAME.registerComponent('globe-movement-controls', {
 
       if (!data.enabled) return;
 
+      // get ocean and land and buildings
+      this.clickableEls = [];
+      if (this.el.sceneEl.systems['globe-nav']) {
+        this.clickableEls.push(
+          this.el.sceneEl.systems['globe-nav'].getNavMesh(),
+          this.el.sceneEl.systems['globe-nav'].getBuildingNavMesh(),
+        );
+      }
+      if (this.el.sceneEl.systems['globe-ocean-nav']) {
+        this.clickableEls.push(
+          this.el.sceneEl.systems['globe-ocean-nav'].getNavMesh(),
+        );
+      }
+
       const isInVR = this.el.sceneEl.is('vr-mode');
       if (!velocityCtrl && !isInVR) return;
 
-      // Update velocity. If FPS is too low, reset.
-      // if (dt / 1000 > MAX_DELTA) {
-      //   velocity.set(0, 0, 0);
-      // } else {
-      //   this.updateVelocity(dt);
-      // }
-      //
-      // if (data.constrainToNavMesh
-      //     && ((!velocityCtrl && isInVR) || velocityCtrl.isNavMeshConstrained !== false)) {
-      //
-      //   if (velocity.lengthSq() < EPS) return;
-      //
-      //   start.copy(el.object3D.position);
-      //   if (isInVR) {
-      //     const cameraEl = data.camera;
-      //     cameraEl.object3D.getWorldPosition(cameraOffset);
-      //     if (el.object3D.parent) {
-      //       el.object3D.parent.worldToLocal(cameraOffset);
-      //     }
-      //     cameraOffset.sub(el.object3D.position);
-      //     cameraOffset.y = 0;
-      //     start.add(cameraOffset);
-      //   }
-      //
-      //   if (velocityCtrl) {
-      //     end
-      //         .copy(velocity)
-      //         .multiplyScalar(dt / 1000)
-      //         .add(start);
-      //   } else {
-      //     end.copy(start)
-      //   }
-      //
-      //   const nav = el.sceneEl.systems.nav;
-      //   this.navGroup = this.navGroup === null ? nav.getGroup(start) : this.navGroup;
-      //   this.navNode = this.navNode || nav.getNode(start, this.navGroup);
-      //   this.navNode = nav.clampStep(start, end, this.navGroup, this.navNode, clampedEnd);
-      //   if (isInVR) {
-      //     clampedEnd.sub(cameraOffset);
-      //   }
-      //   el.object3D.position.copy(clampedEnd);
-      // } else if (velocityCtrl && el.hasAttribute('velocity')) {
-      //   el.setAttribute('velocity', velocity);
-      // } else
-        if (velocityCtrl) {
+      if (velocityCtrl) {
         let dt = timeDelta / 1000;
         const playerPos = el.object3D.position;
         const parent = el.object3D.parent;
@@ -260,11 +231,12 @@ AFRAME.registerComponent('globe-movement-controls', {
         groundRaycaster.far = origin.distanceTo(planetCenter);
 
         groundObjects.push(data.planet.object3D);
-        for (const target of this.clickableEls) {
+        this.clickableEls = Array.from(this.el.sceneEl.querySelectorAll(".clickable"));
+        this.clickableEls.forEach(target => {
           if (target !== data.planet && target.object3D) groundObjects.push(target.object3D);
-        }
+        });
         groundRaycaster.intersectObjects(groundObjects, true, groundHits);
-        const surfaceRadius = groundHits.length ? groundHits[0].point.distanceTo(planetCenter) + 10 : data.radius;
+        const surfaceRadius = groundHits.length ? groundHits[0].point.distanceTo(planetCenter) + data.aboveSurface : data.radius;
         groundObjects.length = groundHits.length = 0;
 
         playerPos.copy(planetCenter).addScaledVector(direction, -(surfaceRadius + 1.6));

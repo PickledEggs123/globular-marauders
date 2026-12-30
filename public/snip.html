@@ -513,6 +513,7 @@ a-scene audio {
     <script src="./snip_files/socket.io.min.js.download"></script>
     <script src="./snip_files/easyrtc.js.download"></script>
     <script src="./snip_files/networked-aframe.js.download"></script>
+    <script src="./max-pixel-ratio.js"></script>
 
     <!--    used for flying in this demo  -->
     <script src="./snip_files/aframe-extras.controls.min.js.download"></script>
@@ -589,11 +590,11 @@ a-scene audio {
     <script src="./snip_files/aframe-randomizer-components.min.js.download"></script>
   </head>
   <body>
-    <a-scene networked-scene="
+    <a-scene pixel-ratio="1" networked-scene="
       room: basic;
       debug: true;
       adapter: wseasyrtc;
-    " renderer="physicallyCorrectLights: true;" inspector="" keyboard-shortcuts="" screenshot="" xr-mode-ui="" device-orientation-permission-ui="" fog="">
+    " renderer="physicallyCorrectLights: true; sortTransparentObjects: true; precision: medium; antialias: false; maxCanvasWidth: 512; maxCanvasHeight: 512;" inspector="" keyboard-shortcuts="" screenshot="" xr-mode-ui="" device-orientation-permission-ui="" fog="">
       <a-assets>
         <!-- Templates -->
         <!-- Camera Rig / Player -->

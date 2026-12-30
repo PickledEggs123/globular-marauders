@@ -7,9 +7,10 @@
     <script src="/keyboard.polyfill.js"></script>
     <script src="/nipplejs.js"></script>
     <script src="/spherical-look-controls.js"></script>
+    <script src="/max-pixel-ratio.js"></script>
 </head>
 <body>
-<a-scene>
+<a-scene pixel-ratio="1" renderer="sortTransparentObjects: true; precision: medium; antialias: false; maxCanvasWidth: 512; maxCanvasHeight: 512;">
     <!-- The Planet (Sphere radius 20) -->
     <a-sphere id="myPlanet" position="0 0 0" radius="20" color="orange"></a-sphere>
 
@@ -21,7 +22,7 @@
     <!-- Custom FPS Player (Camera wrapper) -->
     <!-- Starts at position Y=20.5, which is exactly resting on top of the Y radius -->
 
-    <a-entity globe-movement-controls="planet: #myPlanet; radius: 20;" position="0 20 0">
+    <a-entity globe-movement-controls="planet: #myPlanet; radius: 20; aboveSurface: 0;" position="0 20 0">
         <a-camera look-controls-enabled="false" wasd-controls-enabled="false" position="0 0 0">
             <!-- Crosshair for target shooting look -->
             <a-cursor color="white" radius="0.01"></a-cursor>
