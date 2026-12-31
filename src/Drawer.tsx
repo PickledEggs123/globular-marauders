@@ -182,10 +182,6 @@ export const WebsiteDrawer2 = ({rightSide, content}: {
 
     return (
         <div>
-            <Script src="https://www.google.com/recaptcha/enterprise.js?render=6LewlvgtAAAAAMEpxjpOtWHFYv9ahixufjudlQpt"
-                    strategy="afterInteractive"
-                    onLoad={() => console.log("Recaptcha script loaded")}>
-            </Script>
             <Modal open={showLoginModal} onClose={toggleLoginModal} aria-labelledby="login screen" aria-describedby="A list of login providers">
                 <Container>
                     <Paper sx={{margin: '24px 24px', textAlign: 'center'}}>

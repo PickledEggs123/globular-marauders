@@ -18,6 +18,7 @@ import { WebsiteDrawer2 } from "../Drawer";
 import {getModel,ai} from "../firebase/firebase";
 import Markdown from "react-markdown";
 import { ChatSession, Content } from "firebase/ai";
+import Script from "next/script";
 
 interface IChatMessage {
     sender: boolean;
@@ -75,7 +76,6 @@ export const ChatRoom = () => {
     const handleSendChat = async (e: React.SyntheticEvent) => {
         e.preventDefault();
 
-        // @ts-ignore
         grecaptcha.enterprise.ready(async () => {
             try {
                 const action = 'AI_SUBMIT_CHAT';
@@ -141,51 +141,57 @@ export const ChatRoom = () => {
     };
 
     const chatRoom = userLoggedIn ? (
-        <Paper
-            sx={{
-                padding: 1,
-                marginTop: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 1,
-            }}
-        >
-            {chatHistory.map((v, i) => (
-                <ChatBubble
-                    key={i}
-                    sender={v.sender}
-                    name={v.name}
-                    message={v.message}
-                    photoURL={v.photoURL}
-                />
-            ))}
-            <TextField
-                value={chatValue}
-                disabled={chatDisabled}
-                onChange={handleChatChange}
-                label="Chat"
-                fullWidth
-                sx={{ marginTop: 1 }}
-                InputProps={{
-                    startAdornment: (
-                        <InputAdornment position="start">
-                            <Tooltip title={currentUser?.displayName ?? undefined}>
-                                <Avatar sx={{ width: 24, height: 24 }} srcSet={currentUser?.photoURL ?? undefined} />
-                            </Tooltip>
-                        </InputAdornment>
-                    )
+        <>
+            <Script src="https://www.google.com/recaptcha/enterprise.js?render=6LewlvgtAAAAAMEpxjpOtWHFYv9ahixufjudlQpt"
+                    strategy="afterInteractive"
+                    onLoad={() => console.log("Recaptcha script loaded")}>
+            </Script>
+            <Paper
+                sx={{
+                    padding: 1,
+                    marginTop: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 1,
                 }}
-            />
-            <Button
-                fullWidth
-                variant="contained"
-                disabled={chatDisabled}
-                onClick={handleSendChat}
             >
-                Send
-            </Button>
-        </Paper>
+                {chatHistory.map((v, i) => (
+                    <ChatBubble
+                        key={i}
+                        sender={v.sender}
+                        name={v.name}
+                        message={v.message}
+                        photoURL={v.photoURL}
+                    />
+                ))}
+                <TextField
+                    value={chatValue}
+                    disabled={chatDisabled}
+                    onChange={handleChatChange}
+                    label="Chat"
+                    fullWidth
+                    sx={{ marginTop: 1 }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Tooltip title={currentUser?.displayName ?? undefined}>
+                                    <Avatar sx={{ width: 24, height: 24 }} srcSet={currentUser?.photoURL ?? undefined} />
+                                </Tooltip>
+                            </InputAdornment>
+                        )
+                    }}
+                />
+                <Button
+                    fullWidth
+                    variant="contained"
+                    disabled={chatDisabled}
+                    onClick={handleSendChat}
+                >
+                    Send
+                </Button>
+            </Paper>
+        </>
     ) : (
         <Paper
             sx={{

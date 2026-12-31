@@ -71,6 +71,7 @@
     "@types/aframe": "^1.2.5",
     "@types/cannon": "^0.1.12",
     "@types/enzyme": "^3.10.8",
+    "@types/grecaptcha": "^3.0.9",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",
