@@ -63,22 +63,45 @@ AFRAME.registerComponent('globe-movement-controls', {
       el.sceneEl.addEventListener('loaded', this.injectControls.bind(this));
     }
     el.sceneEl.addEventListener("MOVE", (evt) => {
-      this.moveVector = evt.detail;
+      if (evt.detail instanceof THREE.Vector3) {
+        this.moveVector = evt.detail;
+      }
+      if (evt.detail?.detail instanceof THREE.Vector3) {
+        this.moveVector = evt.detail.detail;
+      }
     });
     el.sceneEl.addEventListener("ROTATE", (evt) => {
-      this.rotationX = evt.detail.rotationX;
-      this.rotationY = evt.detail.rotationY;
+      if (evt.detail?.rotationX instanceof Number) {
+        this.rotationX = evt.detail.rotationX;
+        this.rotationY = evt.detail.rotationY;
+      }
+      if (evt.detail?.detail?.rotationX instanceof Number) {
+        this.rotationX = evt.detail?.detail?.rotationX;
+        this.rotationY = evt.detail?.detail?.rotationY;
+      }
     });
   },
 
   updateVelocityCtrl: function () {
     const data = this.data;
+    const controls = [];
     for (let i = 0, l = data.controls.length; i < l; i++) {
       const control = this.el.components[data.controls[i] + COMPONENT_SUFFIX];
-      if (control && (control.isVelocityActive() || ((typeof control.isRotationActive === "function" && control.isRotationActive()) || typeof control.isRotationActive !== "function"))) {
-        this.velocityCtrl = control;
-        return;
+      if (control
+      ) {
+        controls.push(control);
       }
+    }
+    const isActive = (control) => {
+      const a = control.isVelocityActive() ||
+          ((typeof control.isRotationActive === "function" && control.isRotationActive()) || typeof control.isRotationActive !== "function");
+      return [control, a];
+    };
+    const ctrlActiveList = controls.map(isActive);
+    const ctrlActive = ctrlActiveList.find(([, a]) => a)[0];
+    if (ctrlActive) {
+      this.velocityCtrl = ctrlActive;
+      return;
     }
     this.velocityCtrl = null;
   },
@@ -145,6 +168,9 @@ AFRAME.registerComponent('globe-movement-controls', {
 
       this.updateVelocityCtrl();
       const velocityCtrl = this.velocityCtrl;
+      if (velocityCtrl) {
+        velocityCtrl.runFunc(t, dt);
+      }
       const velocity = this.velocity;
 
       if (!data.enabled) return;
@@ -313,7 +339,7 @@ AFRAME.registerComponent('globe-keyboard-controls', {
     }
   },
 
-  tick: function () {
+  runFunc: function () {
     if (this.isVelocityActive()) {
       this.getVelocityDelta();
     } else {
@@ -462,7 +488,7 @@ AFRAME.registerComponent("globe-nipple-controls", {
     this.emit("ROTATE", {type: "ROTATE", detail: {rotationX: this.rotationX, rotationY: this.rotationY, lookStep: {x: lookVector.x, y: lookVector.y}}});
   },
 
-  tick: function (t, dt) {
+  runFunc: function (t, dt) {
     if (this.isVelocityActive()) {
       this.getVelocityDelta();
     } else {
@@ -690,15 +716,9 @@ AFRAME.registerComponent('globe-gamepad-controls', {
   },
 
   /**
-   * Called when component is attached and when component data changes.
-   * Generally modifies the entity based on the data.
-   */
-  update: function () { this.tick(); },
-
-  /**
    * Called on each iteration of main render loop.
    */
-  tick: function (t, dt) {
+  runFunc: function (t, dt) {
     this.updateButtonState();
     if (this.isVelocityActive()) {
       this.getVelocityDelta();
@@ -972,4 +992,228 @@ AFRAME.registerComponent('globe-gamepad-controls', {
   getID: function () {
     return this.getGamepad(Hand.LEFT).id;
   }
+});
+
+/**
+ * 3dof (Gear VR, Daydream) controls for mobile.
+ */
+AFRAME.registerComponent('globe-trackpad-controls', {
+  schema: {
+    enabled: { default: true },
+    enableNegX: { default: true },
+    enablePosX: { default: true },
+    enableNegZ: { default: true },
+    enablePosZ: { default: true },
+    rotationSpeed: { default: 0.01 },
+    mode: { default: 'touch', oneOf: ['swipe', 'touch', 'press'] }
+
+  },
+
+  init: function () {
+    this.dVelocity = new THREE.Vector3();
+    this.zVel      = 0;
+    this.xVel      = 0;
+    this.rotationX = 0;
+    this.rotationY = 0;
+    this.bindMethods();
+  },
+
+  play: function () {
+    this.addEventListeners();
+  },
+
+  pause: function () {
+    this.removeEventListeners();
+    this.dVelocity.set(0, 0, 0);
+  },
+
+  remove: function () {
+    this.pause();
+  },
+
+  addEventListeners: function () {
+    const data = this.data;
+    const sceneEl = this.el.sceneEl;
+
+    sceneEl.addEventListener('axismove', this.onAxisMove);
+
+    switch (data.mode) {
+      case 'swipe':
+      case 'touch':
+        sceneEl.addEventListener('trackpadtouchstart', this.onTouchStart);
+        sceneEl.addEventListener('trackpadtouchend', this.onTouchEnd);
+        break;
+
+      case 'press':
+        sceneEl.addEventListener('trackpaddown', this.onTouchStart);
+        sceneEl.addEventListener('trackpadup', this.onTouchEnd);
+        break;
+    }
+
+  },
+
+  removeEventListeners: function () {
+    const sceneEl = this.el.sceneEl;
+
+    sceneEl.removeEventListener('axismove', this.onAxisMove);
+    sceneEl.removeEventListener('trackpadtouchstart', this.onTouchStart);
+    sceneEl.removeEventListener('trackpadtouchend', this.onTouchEnd);
+    sceneEl.removeEventListener('trackpaddown', this.onTouchStart);
+    sceneEl.removeEventListener('trackpadup', this.onTouchEnd);
+  },
+
+  isVelocityActive: function () {
+    return this.data.enabled && this.isMoving;
+  },
+
+  getVelocityDelta: function () {
+    this.dVelocity.z = this.isMoving ? -this.zVel : 1;
+    this.dVelocity.x = this.isMoving ? this.xVel : 1
+    this.el.emit("MOVE", {type: "MOVE", detail: this.dVelocity.clone()});
+  },
+
+  isRotationActive: function () {
+    return this.data.enabled && (this.zVel || this.xVel);
+  },
+
+  updateRotation: function (dt) {
+    this.rotationX = this.rotationX + this.xVel * this.data.rotationSpeed * dt / 1000;
+    this.rotationY = this.rotationY + this.zVel * this.data.rotationSpeed * dt / 1000;
+    this.el.emit("ROTATE", {type: "ROTATE", detail: {rotationX: this.rotationX, rotationY: this.rotationY, lookStep: {x: this.xVel, y: this.zVel}}});
+  },
+
+  bindMethods: function () {
+    this.onTouchStart = this.onTouchStart.bind(this);
+    this.onTouchEnd = this.onTouchEnd.bind(this);
+    this.onAxisMove = this.onAxisMove.bind(this);
+  },
+
+  onTouchStart: function (e) {
+    switch(this.data.mode){
+      case 'swipe':
+        this.canRecordAxis = true;
+        this.startingAxisData = [];
+        break;
+      case 'touch':
+        this.isMoving = true;
+        break;
+      case 'press':
+        this.isMoving = true;
+        break;
+    }
+
+    e.preventDefault();
+  },
+
+  onTouchEnd: function (e) {
+    if(this.data.mode == 'swipe') {
+      this.startingAxisData = [];
+    }
+
+    this.isMoving = false;
+    e.preventDefault();
+  },
+
+  onAxisMove: function(e){
+    switch (this.data.mode) {
+      case 'swipe':
+        return this.handleSwipeAxis(e);
+      case 'touch':
+      case 'press':
+        return this.handleTouchAxis(e);
+    }
+  },
+
+  runFunc: function (t, dt) {
+    if (this.isVelocityActive()) {
+      this.getVelocityDelta();
+    } else {
+      this.el.emit("MOVE", {type: "MOVE", detail: new THREE.Vector3()});
+    }
+    if (this.isRotationActive()) {
+      this.updateRotation(dt);
+    } else {
+      this.el.emit("ROTATE", {type: "ROTATE", detail: {rotationX: this.rotationX, rotationY: this.rotationY, lookStep: {x: 0, y: 0}}});
+    }
+  },
+
+  handleSwipeAxis: function(e) {
+    const data = this.data;
+    const axisData = e.detail.axis;
+
+    if(this.startingAxisData.length === 0 && this.canRecordAxis){
+      this.canRecordAxis = false;
+      this.startingAxisData[0] = axisData[0];
+      this.startingAxisData[1] = axisData[1];
+    }
+
+    if(this.startingAxisData.length > 0){
+      let velX = 0;
+      let velZ = 0;
+
+      if (data.enableNegX && axisData[0] < this.startingAxisData[0]) {
+        velX = -1;
+      }
+
+      if (data.enablePosX && axisData[0] > this.startingAxisData[0]) {
+        velX = 1;
+      }
+
+      if (data.enablePosZ && axisData[1] > this.startingAxisData[1]) {
+        velZ = -1;
+      }
+
+      if (data.enableNegZ && axisData[1] < this.startingAxisData[1]) {
+        velZ = 1;
+      }
+
+      const absChangeZ  = Math.abs(this.startingAxisData[1] - axisData[1]);
+      const absChangeX  = Math.abs(this.startingAxisData[0] - axisData[0]);
+
+      if (absChangeX > absChangeZ) {
+        this.zVel = 0;
+        this.xVel = velX;
+        this.isMoving = true;
+      } else {
+        this.xVel = 0;
+        this.zVel = velZ;
+        this.isMoving = true;
+      }
+
+    }
+  },
+
+  handleTouchAxis: function(e) {
+    const data = this.data;
+    const axisData = e.detail.axis;
+
+    let velX = 0;
+    let velZ = 0;
+
+    if (data.enableNegX && axisData[0] < 0) {
+      velX = -1;
+    }
+
+    if (data.enablePosX && axisData[0] > 0) {
+      velX = 1;
+    }
+
+    if (data.enablePosZ && axisData[1] > 0) {
+      velZ = -1;
+    }
+
+    if (data.enableNegZ && axisData[1] < 0) {
+      velZ = 1;
+    }
+
+    if (Math.abs(axisData[0]) > Math.abs(axisData[1])) {
+      this.zVel = 0;
+      this.xVel = velX;
+    } else {
+      this.xVel = 0;
+      this.zVel = velZ;
+    }
+
+  }
+
 });
