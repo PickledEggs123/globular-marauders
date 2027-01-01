@@ -52,7 +52,6 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
     schema: {},
     init: function () {
         this.addedHandler = this.addedHandler.bind(this);
-        this.updateBoundingSphere = debounce(this.updateBoundingSphere.bind(this), 500);
         this.el.addEventListener("child-attached", this.addedHandler);
         this.el.addEventListener("child-detached", this.addedHandler);
     },
@@ -64,8 +63,10 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
         this.updateBoundingSphere();
     },
     updateBoundingSphere: function () {
-        this.el.object3D.updateMatrixWorld();
-        this.el.object3D.geometry.computeBoundingSphere();
+        this.el.object3D.updateMatrixWorld(true);
+        this.el.object3D.traverse((node) => {
+            node?.geometry?.computeBoundingSphere();
+        });
     },
 });
 
@@ -103,7 +104,9 @@ AFRAME.registerComponent('grass-particles', {
                     particle.setAttribute('position', `${point.x} ${point.y} ${point.z}`);
                     const model = document.createElement('a-entity');
                     model.setAttribute('rotation', '90 0 0');
-                    model.setAttribute('instanced-mesh-member', 'mesh: #grass-mesh;');
+                    const url = characterModels.get("GRASS");
+                    const iModel = getBuildingLodHash(url, 24000, "auto");
+                    model.setAttribute('instanced-mesh-member', `mesh: #${iModel};`);
                     particle.appendChild(model);
                     particle.object3D.up = normal;
                     particle.object3D.lookAt(new THREE.Vector3().copy(point).add(new THREE.Vector3().random()));
@@ -123,7 +126,7 @@ AFRAME.registerComponent('grass-particles', {
                 }
                 this.el.object3D.matrixWorldAutoUpdate = false;
                 this.el.object3D.parent.matrixWorldAutoUpdate = false;
-                this.el.object3D.frustumCulled = true;
+                // this.el.object3D.frustumCulled = true;
             };
 
             const str = characterModels.get("GRASS");
@@ -139,7 +142,7 @@ AFRAME.registerComponent('grass-particles', {
             if (grassMesh) {
                 updateTerrainWithGrass();
             } else {
-                grassMesh.addEventListener("model-loaded", () => {
+                this.el.addEventListener('model-loaded', () => {
                     updateTerrainWithGrass();
                 });
             }
