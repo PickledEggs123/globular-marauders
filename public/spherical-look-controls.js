@@ -71,11 +71,11 @@ AFRAME.registerComponent('globe-movement-controls', {
       }
     });
     el.sceneEl.addEventListener("ROTATE", (evt) => {
-      if (evt.detail?.rotationX instanceof Number) {
+      if (typeof evt.detail?.rotationX === "number" && typeof evt.detail?.rotationY === "number") {
         this.rotationX = evt.detail.rotationX;
         this.rotationY = evt.detail.rotationY;
       }
-      if (evt.detail?.detail?.rotationX instanceof Number) {
+      if (typeof evt.detail?.detail?.rotationX === "number" && typeof evt.detail?.detail?.rotationY === "number") {
         this.rotationX = evt.detail?.detail?.rotationX;
         this.rotationY = evt.detail?.detail?.rotationY;
       }

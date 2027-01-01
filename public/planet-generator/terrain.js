@@ -53,6 +53,7 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
         instancedCopy: { type: 'selector', default: null },
     },
     init: function () {
+        this.lastGrassCount = 0;
         this.addedHandler = this.addedHandler.bind(this);
         this.el.addEventListener("child-attached", this.addedHandler);
         this.el.addEventListener("child-detached", this.addedHandler);
@@ -68,6 +69,9 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
 
         const mesh = this.data.instancedCopy.getObject3D("mesh");
         if (mesh instanceof THREE.Mesh) {
+            const grassCount = mesh.el.querySelectorAll(".grass").length;
+
+            // get camera
             const camera = this.el.sceneEl.camera;
             const frustum = new THREE.Frustum().setFromProjectionMatrix(
                 new THREE.Matrix4().multiplyMatrices(
@@ -75,8 +79,20 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
                     camera.matrixWorldInverse
                 )
             );
-            mesh.computeBoundingSphere();
+
+            // update mesh if grass changed
+            if (grassCount !== this.lastGrassCount || !mesh.boundingSphere) {
+                this.lastGrassCount = grassCount;
+                mesh.computeBoundingSphere();
+                console.log(this.data.instancedCopy.id, "made bounding sphere");
+            }
+
+            // update mesh visibility
+            const oldVisible = mesh.visible;
             mesh.visible = frustum.intersectsSphere(mesh.boundingSphere);
+            if (oldVisible !== mesh.visible) {
+                console.log(this.data.instancedCopy.id, "replaced by", mesh.visible);
+            }
         }
     },
     addedHandler: function () {
