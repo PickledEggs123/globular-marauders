@@ -48,6 +48,37 @@ function getRandomPointsOnMesh(mesh, origin, count) {
     return randomPoints;
 }
 
+AFRAME.registerComponent('compute-spherical-bounding-box', {
+    schema: {},
+    init: function () {
+        this.addedHandler = this.addedHandler.bind(this);
+        this.updateBoundingSphere = debounce(this.updateBoundingSphere.bind(this), 500);
+        this.el.addEventListener("added", this.addedHandler);
+    },
+    remove: function () {
+        this.el.removeEventListener("added", this.addedHandler);
+    },
+    addedHandler: function () {
+        const meshes = [];
+        this.el.object3D.traverse((x) => {
+            if (x.isMesh) {
+                meshes.push(x);
+            }
+        });
+        for (const mesh of meshes) {
+            this.updateBoundingSphere();
+            debugger;
+        }
+
+        const str = characterModels.get("GRASS");
+        getBuildingLodHash(str, 24000, "auto");
+    },
+    updateBoundingSphere: function () {
+        this.el.object3D.updateMatrixWorld();
+        this.el.object3D.geometry.computeBoundingSphere();
+    },
+});
+
 AFRAME.registerComponent('grass-particles', {
     dependencies: ["terrain-tile", "position"],
     schema: {
@@ -98,6 +129,7 @@ AFRAME.registerComponent('grass-particles', {
                 }
                 this.el.object3D.matrixWorldAutoUpdate = false;
                 this.el.object3D.parent.matrixWorldAutoUpdate = false;
+                this.el.object3D.frustumCulled = true;
             };
             const grassMesh = document.querySelector("#grass-mesh");
             if (grassMesh.getObject3D("mesh")) {
@@ -229,7 +261,7 @@ AFRAME.registerComponent('tree-particles', {
                     const model = document.createElement('a-entity');
                     model.setAttribute("class", "data");
                     model.setAttribute('rotation', '90 0 0');
-                    getBuildingLodHash(str, 2048, "auto");
+                    getBuildingLodHash(str, 2048, "auto"); // tree mode apearantly
                     model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true;`);
                     model.setAttribute('hide-from-camera', '');
                     particle.setAttribute("networked", "template: #tree-template; attachTemplateToLocal: false;");
@@ -488,6 +520,8 @@ AFRAME.registerComponent('terrain-tile', {
     init: function () {
         this.tilePos = null;
         this.system = this.el.sceneEl.systems['terrain-tile'];
+        this.elId = "id" + Math.floor(Math.random() * Number.MAX_SAFE_INTEGER).toString(36);
+        this.el.setAttribute("id", this.elId);
     },
     update: function (oldData) {
         if (oldData.type === "terrain" && this.data.type !== "terrain") {

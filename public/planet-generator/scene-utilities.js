@@ -242,12 +242,13 @@ const throttle = function (delay, callback, options) {
 }
 
 const buildingLodHashmap = new Map();
-function getBuildingLodHash(url, capacity, updateMode) {
-    const randomString = 'a' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    if (buildingLodHashmap.has(url)) {
-        return buildingLodHashmap.get(url);
+function getBuildingLodHash(url, capacity, updateMode, tileId = "") {
+    let s = `${url}${tileId ? ";" : ""}${tileId}`;
+    if (buildingLodHashmap.has(s)) {
+        return buildingLodHashmap.get(s);
     } else {
-        buildingLodHashmap.set(url, randomString);
+        const randomString = 'a' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        buildingLodHashmap.set(s, randomString);
 
         const scene = document.querySelector("a-scene"); // ok performance
         const entity = document.createElement("a-entity");
