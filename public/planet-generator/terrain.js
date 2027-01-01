@@ -53,25 +53,15 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
     init: function () {
         this.addedHandler = this.addedHandler.bind(this);
         this.updateBoundingSphere = debounce(this.updateBoundingSphere.bind(this), 500);
-        this.el.addEventListener("added", this.addedHandler);
+        this.el.addEventListener("child-attached", this.addedHandler);
+        this.el.addEventListener("child-detached", this.addedHandler);
     },
     remove: function () {
-        this.el.removeEventListener("added", this.addedHandler);
+        this.el.removeEventListener("child-attached", this.addedHandler);
+        this.el.removeEventListener("child-detached", this.addedHandler);
     },
     addedHandler: function () {
-        const meshes = [];
-        this.el.object3D.traverse((x) => {
-            if (x.isMesh) {
-                meshes.push(x);
-            }
-        });
-        for (const mesh of meshes) {
-            this.updateBoundingSphere();
-            debugger;
-        }
-
-        const str = characterModels.get("GRASS");
-        getBuildingLodHash(str, 24000, "auto");
+        this.updateBoundingSphere();
     },
     updateBoundingSphere: function () {
         this.el.object3D.updateMatrixWorld();
@@ -80,7 +70,11 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
 });
 
 AFRAME.registerComponent('grass-particles', {
-    dependencies: ["terrain-tile", "position"],
+    dependencies: [
+        "terrain-tile",
+        "position",
+        "compute-spherical-bounding-box",
+    ],
     schema: {
         origin: { type: 'vec3', default: {x: 0, y: 0, z: 0} },
     },
@@ -131,8 +125,18 @@ AFRAME.registerComponent('grass-particles', {
                 this.el.object3D.parent.matrixWorldAutoUpdate = false;
                 this.el.object3D.frustumCulled = true;
             };
-            const grassMesh = document.querySelector("#grass-mesh");
-            if (grassMesh.getObject3D("mesh")) {
+
+            const str = characterModels.get("GRASS");
+            const iModel = getBuildingLodHash(str, 1000, "auto");
+            const iM = document.querySelector(`#${iModel}`);
+            const meshes = [];
+            iM.components['instanced-mesh']?.originalMesh?.traverse((x) => {
+                if (x.isMesh) {
+                    meshes.push(x);
+                }
+            });
+            const grassMesh = meshes[0];
+            if (grassMesh) {
                 updateTerrainWithGrass();
             } else {
                 grassMesh.addEventListener("model-loaded", () => {

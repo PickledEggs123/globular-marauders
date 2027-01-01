@@ -37,6 +37,7 @@ const PLANET_SIZE = 100;
 
 const buildingLods = (url: string) => `${url}|${url}|${url}`;
 const STATIC_MODELS: [type: string, url: string, networked: boolean][] = [
+    ["GRASS", "/meshes/EpicStore/grass/SM_Grass_Clump.glb", false],
     ["LUMBERJACK_SHED", buildingLods("/meshes/LumberjackShed.glb"), true],
     ["LUMBERJACK", "/meshes/Model_Redo/Warrior/Lumberjack.glb", true],
     ["TEEPEE0", buildingLods("/meshes/9pack_files/files/reed_hut_01_export/export/mesh/hut.glb"), true],
