@@ -119,14 +119,20 @@ function addTemplateAsset(templateId, charModeId, memberMesh, shouldUseTerrainTi
     const scene = document.querySelector("a-scene");
 
     const items = [];
-    // if (shouldUseTerrainTile) {
-    //     const terrainTiles = Array.from(scene.querySelectorAll('[terrain-tile]')).filter(x => !!x.components['terrain-tile'].data.position);
-    //     items.push(...terrainTiles.map(terrainTile => [
-    //         addTemplateData(templateId, charModeId, memberMesh, terrainTile),
-    //         `${templateId}-${terrainTile.id}`
-    //     ]));
-    // } else {
-    // }
+    if (shouldUseTerrainTile) {
+        const rawTerrainTiles = Array.from(scene.systems['terrain-tile'].getTerrainTiles().keys());
+        const terrainTiles = rawTerrainTiles.filter(x => x.components.hasOwnProperty("go-on-land") && !!x.components['terrain-tile'].data.position);
+        items.push(...terrainTiles.map(terrainTile => [
+            addTemplateData(templateId, charModeId, memberMesh, terrainTile),
+            templateId.replace("-template", `-${terrainTile.id}-template`)
+        ]));
+        items.push([
+            addTemplateData(templateId, charModeId, memberMesh),
+            templateId,
+        ]);
+        return items;
+    }
+
     // run once
     items.push([
         addTemplateData(templateId, charModeId, memberMesh),

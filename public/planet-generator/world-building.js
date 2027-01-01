@@ -448,20 +448,23 @@ function addCharacterModel(item) {
     characterModels.set(type, str);
 
     const makeTemplate = () => {
-        switch (type.toLowerCase()) {
-            case "tree":
-            case "house":
-            case "temple":
-            case "port":
-                addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
-                return;
-            default: {
-                if (type.toLowerCase().startsWith("teepee")) {
-                    addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
-                    return;
-                }
-            }
-        }
+        /**
+         * This makes the app too slow because of 1000 "copy paste" models
+         */
+        // switch (type.toLowerCase()) {
+        //     case "tree":
+        //     case "house":
+        //     case "temple":
+        //     case "port":
+        //         addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
+        //         return;
+        //     default: {
+        //         if (type.toLowerCase().startsWith("teepee")) {
+        //             addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
+        //             return;
+        //         }
+        //     }
+        // }
 
         addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, false);
     };
@@ -503,7 +506,9 @@ function findClosestTerrainTile (position) {
     if (typeof position === "string") {
         position = new THREE.Vector3().set(...position.split(" ").map(x => parseFloat(x)));
     }
-    return Array.from(scene.systems['terrain-tile'].getTerrainTiles().entries()).reduce(([acc, dist], [el, pos]) => {
+    const rawTerrainTiles = Array.from(scene.systems['terrain-tile'].getTerrainTiles().entries());
+    const terrainTiles = rawTerrainTiles.filter(([x]) => x.components.hasOwnProperty("go-on-land") && !!x.components['terrain-tile'].data.position);
+    return terrainTiles.reduce(([acc, dist], [el, pos]) => {
         if (!pos) {
             return [acc, dist];
         }
