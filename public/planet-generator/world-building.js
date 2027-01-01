@@ -407,7 +407,8 @@ function addTerrain(item) {
     } else if (collidable) {
         // physics land
         rootTerrain.setAttribute("go-on-land", "");
-        rootTerrain.setAttribute("compute-spherical-bounding-box", "");
+        rootTerrain.setAttribute("compute-spherical-bounding-box-grass", "");
+        rootTerrain.setAttribute("compute-spherical-bounding-box-tree", "");
         rootTerrain.setAttribute("grass-particles", `origin: ${vertex[0] * PLANET_SIZE} ${vertex[1] * PLANET_SIZE} ${vertex[2] * PLANET_SIZE}`);
         rootTerrain.setAttribute("tree-particles", `origin: ${vertex[0] * PLANET_SIZE} ${vertex[1] * PLANET_SIZE} ${vertex[2] * PLANET_SIZE}`);
     }
@@ -446,8 +447,37 @@ function addCharacterModel(item) {
 
     characterModels.set(type, str);
 
-    if (networked) {
+    const makeTemplate = () => {
+        const getAllTerrainTileIds = Array.from(scene.systems['terrain-tile'].getTerrainTiles().keys().filter(x => !!x));
+        switch (type.toLowerCase()) {
+            case "tree":
+            case "house":
+            case "temple":
+            case "port":
+                getAllTerrainTileIds.map(x => {
+                    addTemplate(`${type.toLowerCase().replace("_", "-")}-${x.id}-template`, type, false);
+                });
+                return;
+            default: {
+                if (type.toLowerCase().startsWith("teepee")) {
+                    getAllTerrainTileIds.map(x => {
+                        addTemplate(`${type.toLowerCase().replace("_", "-")}-${x.id}-template`, type, false);
+                    });
+                    return;
+                }
+            }
+        }
+
         addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false);
+    };
+
+    if (networked) {
+        const sceneEl = document.querySelector("a-scene");
+        if (sceneEl.readyState === 2) {
+            makeTemplate();
+        } else {
+            sceneEl.addEventListener("loaded", makeTemplate);
+        }
     }
 }
 
@@ -476,6 +506,23 @@ function placeBuildingBegin(item) {
 let spawnTreesNow = false;
 function spawnTrees() {
     spawnTreesNow = true;
+}
+
+function findClosestTerrainTile (position) {
+    const scene = document.querySelector("a-scene");
+    if (typeof position === "string") {
+        position = new THREE.Vector3().set(...position.split(" ").map(x => parseFloat(x)));
+    }
+    return Array.from(scene.systems['terrain-tile'].getTerrainTiles().entries()).reduce(([acc, dist], [el, pos]) => {
+        if (!pos) {
+            return [acc, dist];
+        }
+        const d = new THREE.Vector3().copy(pos).dot(new THREE.Vector3().copy(position).normalize());
+        if (d > dist) {
+            return [el, d];
+        }
+        return [acc, dist];
+    }, [null, -1])[0];
 }
 
 /**
@@ -522,18 +569,6 @@ function spawnHouses() {
         rootHouse.setAttribute("building-death", "");
         rootHouse.setAttribute("shadow", "");
 
-        const scene = document.querySelector("a-scene");
-        const terrainTile = Array.from(scene.systems['terrain-tile'].getTerrainTiles().entries()).reduce(([acc, dist], [el, pos]) => {
-            if (!pos) {
-                return [acc, dist];
-            }
-            const d = new THREE.Vector3().copy(pos).dot(new THREE.Vector3().copy(rootHouse.components['position'].data).normalize());
-            if (d > dist) {
-                return [el, d];
-            }
-            return [acc, dist];
-        }, [null, -1])[0];
-
         const str = characterModels.get(type).split("|")[0];
         rootHouse.setAttribute("rise-out-of-ground", {
             position,
@@ -547,15 +582,17 @@ function spawnHouses() {
             });
         }
 
+        const terrainTile = findClosestTerrainTile(rootHouse.components['position'].data);
+
         const rootModel = document.createElement("a-entity");
         rootModel.setAttribute("class", "data");
-        getBuildingLodHash(str, 1000, "auto"); // spawn house static good for frustum culling
-        rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true; ghostBuilding: true; tile: ${terrainTile.id}`);
+        getBuildingLodHash(str, 100, "auto", terrainTile.id); // spawn house static good for frustum culling
+        rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 100; memberMesh: true; ghostBuilding: true; tile: ${terrainTile.components['terrain-tile'].data.position}`);
         rootModel.setAttribute("scale", "1 1 1");
         rootModel.setAttribute("rotation", "-90 0 0");
         rootModel.setAttribute("position", "0 0 0");
         rootHouse.appendChild(rootModel);
-        rootHouse.setAttribute("networked", `template: #${type.toLowerCase().replace("_", "-")}-template; attachTemplateToLocal: false;`);
+        rootHouse.setAttribute("networked", `template: #${type.toLowerCase().replace("_", "-")}-${terrainTile.id}-template; attachTemplateToLocal: false;`);
         if (type === "PORT") {
             rootModel.setAttribute("scale", "0.1 0.1 0.1");
             rootModel.setAttribute("rotation", "90 0 0");

@@ -278,6 +278,7 @@ AFRAME.registerComponent('globe-networked-instanced-mesh-member', {
         updateMode: {type: 'string', default: "auto"},
         memberMesh: {type: 'boolean', default: false},
         ghostBuilding: {type: 'boolean', default: false},
+        tile: {type: 'string', default: ""},
     },
     init: function () {
         this.done = false;
@@ -288,7 +289,13 @@ AFRAME.registerComponent('globe-networked-instanced-mesh-member', {
         }
 
         const data = this.data;
-        const id = getBuildingLodHash(data.meshUrl, data.capacity, data.updateMode);
+
+        let tile = "";
+        if (data.tile) {
+            tile = findClosestTerrainTile(data.tile);
+        }
+
+        const id = getBuildingLodHash(data.meshUrl, data.capacity, data.updateMode, tile?.id ?? "");
         let mesh;
         try {
             const scene = this.el.sceneEl;

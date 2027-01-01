@@ -1,4 +1,4 @@
-function addTemplate(templateId, charModelId, memberMesh) {
+function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
     const scene = document.querySelector("a-scene");
 
     const str = characterModels.get(charModelId).split("|")[0];
@@ -15,7 +15,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         rootGoldCoin.setAttribute("networked-ship-health", "");
         rootGoldCoin.setAttribute("cannonball-collider", "");
         rootGoldCoin.appendChild(dataEl);
-    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+    } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED") {
         const dataEl = document.createElement("a-entity");
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
@@ -33,13 +33,31 @@ function addTemplate(templateId, charModelId, memberMesh) {
         rootGoldCoin.setAttribute("npc-faction", "other-players");
         rootGoldCoin.setAttribute("npc-finder", "active: false;"); // building
         rootGoldCoin.setAttribute("networked-building-health", "");
+    } else if (charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+        const dataEl = document.createElement("a-entity");
+        dataEl.setAttribute("class", "data");
+        dataEl.setAttribute("scale", "1 1 1");
+        dataEl.setAttribute("rotation", "-90 0 0");
+        getBuildingLodHash(str, 1000, "auto"); // player buildings
+        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh}; tile: ${terrainTile.components['terrain-tile'].data.position}`);
+        dataEl.setAttribute("shadow", "");
+        rootGoldCoin.appendChild(dataEl);
+        if (charModelId !== "PORT") {
+            rootGoldCoin.setAttribute("block-nav-mesh", {
+                enabled: false,
+                destroyed: false,
+            });
+        }
+        rootGoldCoin.setAttribute("npc-faction", "other-players");
+        rootGoldCoin.setAttribute("npc-finder", "active: false;"); // building
+        rootGoldCoin.setAttribute("networked-building-health", "");
     }  else if (charModelId === "TREE") {
         const dataEl = document.createElement("a-entity");
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
         getBuildingLodHash(str, 2048, "auto"); // world trees
-        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
+        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh}; tile: ${terrainTile.components['terrain-tile'].data.position}`);
         rootGoldCoin.appendChild(dataEl);
         rootGoldCoin.setAttribute("npc-faction", "nature");
         rootGoldCoin.setAttribute("npc-finder", "active: false;"); // tree
@@ -95,6 +113,10 @@ function addTemplate(templateId, charModelId, memberMesh) {
             return a1;
         }
     })();
+
+    if (terrainTile) {
+        templateId = `${templateId}-${terrainTile.id}`;
+    }
 
     const t = (() => {
         const template = a.querySelector(`#${templateId}`);

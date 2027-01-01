@@ -48,7 +48,34 @@ function getRandomPointsOnMesh(mesh, origin, count) {
     return randomPoints;
 }
 
-AFRAME.registerComponent('compute-spherical-bounding-box', {
+AFRAME.registerComponent('compute-spherical-bounding-box-grass', {
+    schema: {
+        instancedCopy: { type: 'selector', default: null },
+    },
+    after: ['terrain-tile', 'instanced-mesh'],
+    init: function () {
+        this.instanceCounts = new WeakMap();
+    },
+    tick: function () {
+        const batch = this.data.instancedCopy?.components['instanced-mesh'];
+        if (!batch?.instancedMeshes) {
+            return;
+        }
+
+        const matricesWillChange = batch.autoMode || batch.membersToUpdate.size > 0;
+        for (const mesh of batch.instancedMeshes) {
+            if (matricesWillChange || this.instanceCounts.get(mesh) !== mesh.count || !mesh.frustumCulled) {
+                // The plugin writes instance matrices in scene.onBeforeRender. Let Three.js
+                // compute the mesh-local sphere from those matrices when it tests the frustum.
+                mesh.boundingSphere = null;
+                mesh.frustumCulled = true;
+                this.instanceCounts.set(mesh, mesh.count);
+            }
+        }
+    },
+});
+
+AFRAME.registerComponent('compute-spherical-bounding-box-tree', {
     schema: {
         instancedCopy: { type: 'selector', default: null },
     },
@@ -79,7 +106,7 @@ AFRAME.registerComponent('grass-particles', {
     dependencies: [
         "terrain-tile",
         "position",
-        "compute-spherical-bounding-box",
+        "compute-spherical-bounding-box-grass",
     ],
     schema: {
         origin: { type: 'vec3', default: {x: 0, y: 0, z: 0} },
@@ -102,7 +129,7 @@ AFRAME.registerComponent('grass-particles', {
             const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 512);
             // Grass is stationary once placed; only membership changes need matrix updates.
             const grassMeshId = getBuildingLodHash(characterModels.get("GRASS"), 24000, "manual", this.el.id);
-            this.el.setAttribute("compute-spherical-bounding-box", {instancedCopy: `#${grassMeshId}`});
+            this.el.setAttribute("compute-spherical-bounding-box-grass", {instancedCopy: `#${grassMeshId}`});
 
             const updateTerrainWithGrass = () => {
                 const particles = [];
@@ -219,7 +246,11 @@ AFRAME.registerComponent('tree-regrow', {
 });
 
 AFRAME.registerComponent('tree-particles', {
-    dependencies: ["terrain-tile", "position"],
+    dependencies: [
+        "terrain-tile",
+        "position",
+        "compute-spherical-bounding-box-tree",
+    ],
     schema: {
         origin: { type: 'vec3', default: {x: 0, y: 0, z: 0} },
     },
@@ -251,10 +282,12 @@ AFRAME.registerComponent('tree-particles', {
         });
         const mesh = meshes[0];
         if (mesh) {
-            const type = "TREE";
-            const str = characterModels.get(type);
-            const meshId = getBuildingLodHash(str, 2048, "auto"); // tree mesh TODO make tree mesh like grass mesh
             const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 16);
+            // tree moves once in a while when chopped down or regrowing
+            const str = characterModels.get("TREE");
+            const terrainTilePos = this.el.components['terrain-tile'].data.position;
+            const treeMeshId = getBuildingLodHash(str, 100, "auto", this.el.id);
+            this.el.setAttribute("compute-spherical-bounding-box-tree", {instancedCopy: `#${treeMeshId}`});
 
             const updateTerrainWithGrass = () => {
                 const particles = [];
@@ -265,10 +298,10 @@ AFRAME.registerComponent('tree-particles', {
                     const model = document.createElement('a-entity');
                     model.setAttribute("class", "data");
                     model.setAttribute('rotation', '90 0 0');
-                    getBuildingLodHash(str, 2048, "auto"); // tree mode apearantly
-                    model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true;`);
+                    getBuildingLodHash(str, 2048, "auto", this.el.id); // tree mode apearantly
+                    model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true; tile: ${terrainTilePos}`);
                     model.setAttribute('hide-from-camera', '');
-                    particle.setAttribute("networked", "template: #tree-template; attachTemplateToLocal: false;");
+                    particle.setAttribute("networked", `template: #tree-${this.el.id}-template; attachTemplateToLocal: false;`);
                     particle.appendChild(model);
                     particle.object3D.up = normal;
                     particle.object3D.lookAt(new THREE.Vector3().copy(point).add(new THREE.Vector3().random()));
@@ -324,7 +357,7 @@ AFRAME.registerComponent('tree-particles', {
                 this.el.object3D.matrixWorldAutoUpdate = true;
                 this.el.object3D.parent.matrixWorldAutoUpdate = true;
             };
-            const treeMesh = document.querySelector(`#${meshId}`);
+            const treeMesh = document.querySelector(`#${treeMeshId}`);
             if (treeMesh.getObject3D("mesh")) {
                 updateTerrainWithGrass();
             } else {
