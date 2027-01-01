@@ -37,7 +37,7 @@ function addTemplateData(templateId, charModelId, memberMesh, terrainTile = null
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 512, "auto", terrainTile?.id ?? ""); // world trees
+        getBuildingLodHash(str, 2048, "auto"); // world trees
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         if (terrainTile) {
             dataEl.setAttribute("globe-networked-instanced-mesh-member", {
@@ -60,7 +60,7 @@ function addTemplateData(templateId, charModelId, memberMesh, terrainTile = null
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 128, "auto", terrainTile?.id ?? ""); // world trees
+        getBuildingLodHash(str, 2048, "auto"); // world trees
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         if (terrainTile) {
             dataEl.setAttribute("globe-networked-instanced-mesh-member", {

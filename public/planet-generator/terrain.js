@@ -283,8 +283,7 @@ AFRAME.registerComponent('tree-particles', {
             const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 16);
             // tree moves once in a while when chopped down or regrowing
             const str = characterModels.get("TREE");
-            const terrainTilePos = this.el.components['terrain-tile'].data.position;
-            const treeMeshId = getBuildingLodHash(str, 100, "auto", this.el.id);
+            const treeMeshId = getBuildingLodHash(str, 2048, "auto");
             this.el.setAttribute("compute-spherical-bounding-box-tree", {instancedCopy: `#${treeMeshId}`});
 
             const updateTerrainWithGrass = () => {
@@ -296,8 +295,8 @@ AFRAME.registerComponent('tree-particles', {
                     const model = document.createElement('a-entity');
                     model.setAttribute("class", "data");
                     model.setAttribute('rotation', '90 0 0');
-                    const aId = getBuildingLodHash(str, 64, "auto", this.el.id); // tree mode apearantly
-                    model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true; tile: ${terrainTilePos}`);
+                    const aId = getBuildingLodHash(str, 2048, "auto"); // tree mode apearantly
+                    model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true;`);
                     model.setAttribute('hide-from-camera', '');
                     particle.setAttribute("networked", `template: #tree-${this.el.id}-template; attachTemplateToLocal: false;`);
                     particle.appendChild(model);

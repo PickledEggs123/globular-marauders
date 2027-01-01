@@ -466,6 +466,10 @@ function addCharacterModel(item) {
         //     }
         // }
 
+        if (type.toLowerCase() === "tree") {
+             addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
+             return;
+        }
         addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, false);
     };
 
@@ -581,8 +585,8 @@ function spawnHouses() {
 
         const rootModel = document.createElement("a-entity");
         rootModel.setAttribute("class", "data");
-        getBuildingLodHash(str, 100, "auto", terrainTile.id); // spawn house static good for frustum culling
-        rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 100; memberMesh: true; ghostBuilding: true; tile: ${terrainTile.components['terrain-tile'].data.position}`);
+        getBuildingLodHash(str, 1000, "auto"); // spawn house static good for frustum culling
+        rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true; ghostBuilding: true;'].data.position}`);
         rootModel.setAttribute("scale", "1 1 1");
         rootModel.setAttribute("rotation", "-90 0 0");
         rootModel.setAttribute("position", "0 0 0");

@@ -254,7 +254,7 @@ function getBuildingKey (url, tileId) {
 }
 function getBuildingLodHash(url, capacity, updateMode, tileId = "") {
     const s = getBuildingKey(url, tileId);
-    if (buildingLodHashmap.has(s)) {0
+    if (buildingLodHashmap.has(s)) {
         return buildingLodHashmap.get(s);
     } else {
         const randomString = 'a' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
