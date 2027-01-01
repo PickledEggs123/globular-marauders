@@ -52,67 +52,25 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
     schema: {
         instancedCopy: { type: 'selector', default: null },
     },
+    after: ['terrain-tile', 'instanced-mesh'],
     init: function () {
-        this.lastGrassCount = 0;
-        this.addedHandler = this.addedHandler.bind(this);
-        this.el.addEventListener("child-attached", this.addedHandler);
-        this.el.addEventListener("child-detached", this.addedHandler);
+        this.instanceCounts = new WeakMap();
     },
-    remove: function () {
-        this.el.removeEventListener("child-attached", this.addedHandler);
-        this.el.removeEventListener("child-detached", this.addedHandler);
-    },
-    tick: function (t, dt) {
-        if (!this.data.instancedCopy) {
+    tick: function () {
+        const batch = this.data.instancedCopy?.components['instanced-mesh'];
+        if (!batch?.instancedMeshes) {
             return;
         }
 
-        const mesh = this.data.instancedCopy.getObject3D("mesh");
-        if (mesh instanceof THREE.Mesh) {
-            const grassCount = mesh.el.querySelectorAll(".grass").length;
-
-            // get camera
-            const camera = this.el.sceneEl.camera;
-            const frustum = new THREE.Frustum().setFromProjectionMatrix(
-                new THREE.Matrix4().multiplyMatrices(
-                    camera.projectionMatrix,
-                    camera.matrixWorldInverse
-                )
-            );
-
-            // update mesh if grass changed
-            if (grassCount !== this.lastGrassCount || !mesh.boundingSphere) {
-                this.lastGrassCount = grassCount;
-                mesh.computeBoundingSphere();
-                console.log(this.data.instancedCopy.id, "made bounding sphere");
+        const matricesWillChange = batch.autoMode || batch.membersToUpdate.size > 0;
+        for (const mesh of batch.instancedMeshes) {
+            if (matricesWillChange || this.instanceCounts.get(mesh) !== mesh.count || !mesh.frustumCulled) {
+                // The plugin writes instance matrices in scene.onBeforeRender. Let Three.js
+                // compute the mesh-local sphere from those matrices when it tests the frustum.
+                mesh.boundingSphere = null;
+                mesh.frustumCulled = true;
+                this.instanceCounts.set(mesh, mesh.count);
             }
-
-            // update mesh visibility
-            const oldVisible = mesh.visible;
-            mesh.visible = frustum.intersectsSphere(mesh.boundingSphere);
-            if (oldVisible !== mesh.visible) {
-                console.log(this.data.instancedCopy.id, "replaced by", mesh.visible);
-            }
-        }
-    },
-    addedHandler: function () {
-        this.updateBoundingSphere();
-    },
-    updateBoundingSphere: function () {
-        this.el.object3D.updateMatrixWorld(true);
-        this.el.object3D.traverse((node) => {
-            const g = node?.geometry;
-            if (g) {
-                g.computeBoundingSphere();
-            }
-        });
-        if (this.data.instancedCopy?.object3D) {
-            this.data.instancedCopy.object3D.traverse((node) => {
-                const g = node?.geometry;
-                if (g) {
-                    g.computeBoundingSphere();
-                }
-            });
         }
     },
 });
@@ -142,6 +100,9 @@ AFRAME.registerComponent('grass-particles', {
         const mesh = meshes[0];
         if (mesh) {
             const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 512);
+            // Grass is stationary once placed; only membership changes need matrix updates.
+            const grassMeshId = getBuildingLodHash(characterModels.get("GRASS"), 24000, "manual", this.el.id);
+            this.el.setAttribute("compute-spherical-bounding-box", {instancedCopy: `#${grassMeshId}`});
 
             const updateTerrainWithGrass = () => {
                 const particles = [];
@@ -151,12 +112,7 @@ AFRAME.registerComponent('grass-particles', {
                     particle.setAttribute('position', `${point.x} ${point.y} ${point.z}`);
                     const model = document.createElement('a-entity');
                     model.setAttribute('rotation', '90 0 0');
-                    const url = characterModels.get("GRASS");
-                    const iModel = getBuildingLodHash(url, 24000, "auto", this.el.id); // added grass chunk
-                    model.setAttribute('instanced-mesh-member', `mesh: #${iModel};`);
-                    this.el.setAttribute("compute-spherical-bounding-box", {
-                        instancedCopy: `#${iModel}`,
-                    });
+                    model.setAttribute('instanced-mesh-member', `mesh: #${grassMeshId};`);
 
                     particle.appendChild(model);
                     particle.object3D.up = normal;
@@ -179,14 +135,11 @@ AFRAME.registerComponent('grass-particles', {
                 this.el.object3D.parent.matrixWorldAutoUpdate = false;
             };
 
-            const str = characterModels.get("GRASS");
-            const elId = getBuildingLodHash(str, 24000, "auto", this.el.id); // grass mode
-            const shipMesh = document.querySelector(`#${elId}`);
-            const m = shipMesh.getObject3D("mesh");
-            if (m) {
+            const grassMeshEl = document.querySelector(`#${grassMeshId}`);
+            if (grassMeshEl.getObject3D("mesh")) {
                 updateTerrainWithGrass();
             } else {
-                shipMesh.addEventListener("model-loaded", (e) => {
+                grassMeshEl.addEventListener("model-loaded", (e) => {
                     updateTerrainWithGrass();
                 });
             }
