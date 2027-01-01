@@ -43,7 +43,7 @@ async function addShip(item) {
 
     const rootModel = document.createElement("a-entity");
     rootModel.setAttribute("class", "data");
-    getBuildingLodHash(str, 100, "auto");
+    getBuildingLodHash(str, 100, "auto"); // add playership
     rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 100; memberMesh: true`);
     rootModel.setAttribute("go-to-sea", "");
     rootModel.setAttribute("scale", "0.001 0.001 0.001");

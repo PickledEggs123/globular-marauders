@@ -9,7 +9,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "0.001 0.001 0.001");
         dataEl.setAttribute("rotation", "0 -90 0");
-        getBuildingLodHash(str, 100, "auto");
+        getBuildingLodHash(str, 100, "auto"); // ship and pirate ship
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         dataEl.setAttribute("shadow", "");
         rootGoldCoin.setAttribute("networked-ship-health", "");
@@ -20,7 +20,7 @@ function addTemplate(templateId, charModelId, memberMesh) {
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // player buildings
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         dataEl.setAttribute("shadow", "");
         rootGoldCoin.appendChild(dataEl);
@@ -38,14 +38,14 @@ function addTemplate(templateId, charModelId, memberMesh) {
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 2048, "auto");
+        getBuildingLodHash(str, 2048, "auto"); // world trees
         dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
         rootGoldCoin.appendChild(dataEl);
         rootGoldCoin.setAttribute("npc-faction", "nature");
         rootGoldCoin.setAttribute("npc-finder", "active: false;"); // tree
         rootGoldCoin.setAttribute("networked-building-health", "");
     } else {
-        getBuildingLodHash(str, 2000, "auto");
+        getBuildingLodHash(str, 2000, "auto"); // unknown // TODO figure this line out
         rootGoldCoin.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 2000; memberMesh: ${memberMesh};`);
         rootGoldCoin.setAttribute("shadow", "");
     }
@@ -282,7 +282,7 @@ function addGoldCoin(startEl) {
         const str = characterModels.get("GOLD_COIN");
 
         // add graphics
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // gold coin
         rootGoldCoin.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootGoldCoin.setAttribute("networked", "template: #gold-coin-template; attachTemplateToLocal: false;");
 
@@ -320,7 +320,7 @@ function addProjectile(startEl, destinationEl, charModelId) {
         const str = characterModels.get(charModelId).split("|")[0];
 
         // add graphics
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // add projectile
         rootProjectile.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootProjectile.setAttribute("networked", "template: #arrow-template; attachTemplateToLocal: false;");
     } else {
@@ -381,7 +381,7 @@ function addCannonBall(pos, velocity, el, damage) {
         const str = characterModels.get("CANNONBALL");
 
         // add graphics
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // add ship projectile
         rootProjectile.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootProjectile.setAttribute("networked", "template: #cannonball-template; attachTemplateToLocal: false;");
     } else {
@@ -451,7 +451,7 @@ function addWalkingNpc(buildingId, buildingEl, destinationEl, startTime) {
         const str = characterModels.get("PERSON");
 
         // add graphics
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // add npc villagers
         rootNpc.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootNpc.setAttribute("networked", "template: #person-template; attachTemplateToLocal: false;");
     } else {
@@ -561,7 +561,7 @@ function addPirateShip(buildingId, buildingEl, destinationEl) {
 
     const rootModel = document.createElement("a-entity");
     rootModel.setAttribute("class", "data");
-    getBuildingLodHash(str, 100, "auto");
+    getBuildingLodHash(str, 100, "auto"); // add pirate ship
     rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 100; memberMesh: true`);
     rootModel.setAttribute("scale", "0.001 0.001 0.001");
     rootModel.setAttribute("rotation", "0 -90 0");
@@ -607,7 +607,7 @@ function addNpc() {
 
     if (characterModels.has("WARRIOR")) {
         const str = characterModels.get("WARRIOR");
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // add knight
         rootNpc.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootNpc.setAttribute("networked", "template: #warrior-template; attachTemplateToLocal: false;");
     } else {
@@ -651,7 +651,7 @@ function addLumberjackNpc() {
 
     if (characterModels.has("LUMBERJACK")) {
         const str = characterModels.get("LUMBERJACK");
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // add lumberjack
         rootNpc.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true`);
         rootNpc.setAttribute("networked", "template: #lumberjack-template; attachTemplateToLocal: false;");
     } else {

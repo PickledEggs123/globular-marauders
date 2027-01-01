@@ -549,7 +549,7 @@ function spawnHouses() {
 
         const rootModel = document.createElement("a-entity");
         rootModel.setAttribute("class", "data");
-        getBuildingLodHash(str, 1000, "auto");
+        getBuildingLodHash(str, 1000, "auto"); // spawn house static good for frustum culling
         rootModel.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 1000; memberMesh: true; ghostBuilding: true; tile: ${terrainTile.id}`);
         rootModel.setAttribute("scale", "1 1 1");
         rootModel.setAttribute("rotation", "-90 0 0");

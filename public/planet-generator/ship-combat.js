@@ -75,7 +75,7 @@ AFRAME.registerComponent('setup-cannons', {
                 this.el.appendChild(positionEntity);
             });
         };
-        const shipMesh = document.querySelector(`#${getBuildingLodHash(this.data.url, 100, "auto")}`);
+        const shipMesh = document.querySelector(`#${getBuildingLodHash(this.data.url, 100, "auto")}`); // get ship mesh
         const m = shipMesh.getObject3D("mesh");
         if (m) {
             updateMesh(m);

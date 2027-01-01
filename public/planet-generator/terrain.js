@@ -49,7 +49,9 @@ function getRandomPointsOnMesh(mesh, origin, count) {
 }
 
 AFRAME.registerComponent('compute-spherical-bounding-box', {
-    schema: {},
+    schema: {
+        instancedCopy: { type: 'selector', default: null },
+    },
     init: function () {
         this.addedHandler = this.addedHandler.bind(this);
         this.el.addEventListener("child-attached", this.addedHandler);
@@ -59,14 +61,43 @@ AFRAME.registerComponent('compute-spherical-bounding-box', {
         this.el.removeEventListener("child-attached", this.addedHandler);
         this.el.removeEventListener("child-detached", this.addedHandler);
     },
+    tick: function (t, dt) {
+        if (!this.data.instancedCopy) {
+            return;
+        }
+
+        const mesh = this.data.instancedCopy.getObject3D("mesh");
+        if (mesh instanceof THREE.Mesh) {
+            const camera = this.el.sceneEl.camera;
+            const frustum = new THREE.Frustum().setFromProjectionMatrix(
+                new THREE.Matrix4().multiplyMatrices(
+                    camera.projectionMatrix,
+                    camera.matrixWorldInverse
+                )
+            );
+            mesh.computeBoundingSphere();
+            mesh.visible = frustum.intersectsSphere(mesh.boundingSphere);
+        }
+    },
     addedHandler: function () {
         this.updateBoundingSphere();
     },
     updateBoundingSphere: function () {
         this.el.object3D.updateMatrixWorld(true);
         this.el.object3D.traverse((node) => {
-            node?.geometry?.computeBoundingSphere();
+            const g = node?.geometry;
+            if (g) {
+                g.computeBoundingSphere();
+            }
         });
+        if (this.data.instancedCopy?.object3D) {
+            this.data.instancedCopy.object3D.traverse((node) => {
+                const g = node?.geometry;
+                if (g) {
+                    g.computeBoundingSphere();
+                }
+            });
+        }
     },
 });
 
@@ -94,7 +125,7 @@ AFRAME.registerComponent('grass-particles', {
         });
         const mesh = meshes[0];
         if (mesh) {
-            const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 256);
+            const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 512);
 
             const updateTerrainWithGrass = () => {
                 const particles = [];
@@ -105,8 +136,12 @@ AFRAME.registerComponent('grass-particles', {
                     const model = document.createElement('a-entity');
                     model.setAttribute('rotation', '90 0 0');
                     const url = characterModels.get("GRASS");
-                    const iModel = getBuildingLodHash(url, 24000, "auto");
+                    const iModel = getBuildingLodHash(url, 24000, "auto", this.el.id); // added grass chunk
                     model.setAttribute('instanced-mesh-member', `mesh: #${iModel};`);
+                    this.el.setAttribute("compute-spherical-bounding-box", {
+                        instancedCopy: `#${iModel}`,
+                    });
+
                     particle.appendChild(model);
                     particle.object3D.up = normal;
                     particle.object3D.lookAt(new THREE.Vector3().copy(point).add(new THREE.Vector3().random()));
@@ -126,23 +161,16 @@ AFRAME.registerComponent('grass-particles', {
                 }
                 this.el.object3D.matrixWorldAutoUpdate = false;
                 this.el.object3D.parent.matrixWorldAutoUpdate = false;
-                // this.el.object3D.frustumCulled = true;
             };
 
             const str = characterModels.get("GRASS");
-            const iModel = getBuildingLodHash(str, 1000, "auto");
-            const iM = document.querySelector(`#${iModel}`);
-            const meshes = [];
-            iM.components['instanced-mesh']?.originalMesh?.traverse((x) => {
-                if (x.isMesh) {
-                    meshes.push(x);
-                }
-            });
-            const grassMesh = meshes[0];
-            if (grassMesh) {
+            const elId = getBuildingLodHash(str, 24000, "auto", this.el.id); // grass mode
+            const shipMesh = document.querySelector(`#${elId}`);
+            const m = shipMesh.getObject3D("mesh");
+            if (m) {
                 updateTerrainWithGrass();
             } else {
-                this.el.addEventListener('model-loaded', () => {
+                shipMesh.addEventListener("model-loaded", (e) => {
                     updateTerrainWithGrass();
                 });
             }
@@ -256,7 +284,7 @@ AFRAME.registerComponent('tree-particles', {
         if (mesh) {
             const type = "TREE";
             const str = characterModels.get(type);
-            const meshId = getBuildingLodHash(str, 2048, "auto");
+            const meshId = getBuildingLodHash(str, 2048, "auto"); // tree mesh TODO make tree mesh like grass mesh
             const randomPoints = getRandomPointsOnMesh(mesh, this.data.origin, 16);
 
             const updateTerrainWithGrass = () => {

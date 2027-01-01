@@ -242,9 +242,19 @@ const throttle = function (delay, callback, options) {
 }
 
 const buildingLodHashmap = new Map();
+
+/**
+ * A function that takes GLB url and tileId to create a combined key.
+ * @param url URL to GLB file containing 3d graphics.
+ * @param tileId Spherical Terrain Chunk, tile id.
+ * @returns {string} combined key.
+ */
+function getBuildingKey (url, tileId) {
+    return `${url}${tileId ? ";" : ""}${tileId}`;
+}
 function getBuildingLodHash(url, capacity, updateMode, tileId = "") {
-    let s = `${url}${tileId ? ";" : ""}${tileId}`;
-    if (buildingLodHashmap.has(s)) {
+    const s = getBuildingKey(url, tileId);
+    if (buildingLodHashmap.has(s)) {0
         return buildingLodHashmap.get(s);
     } else {
         const randomString = 'a' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
