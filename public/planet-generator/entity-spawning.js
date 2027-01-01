@@ -1,5 +1,4 @@
-function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
-    const scene = document.querySelector("a-scene");
+function addTemplateData(templateId, charModelId, memberMesh, terrainTile = null) {
 
     const str = characterModels.get(charModelId).split("|")[0];
 
@@ -38,8 +37,13 @@ function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 1000, "auto"); // player buildings
-        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh}; tile: ${terrainTile.components['terrain-tile'].data.position}`);
+        getBuildingLodHash(str, 512, "auto", terrainTile?.id ?? ""); // world trees
+        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
+        if (terrainTile) {
+            dataEl.setAttribute("globe-networked-instanced-mesh-member", {
+                tile: terrainTile.components['terrain-tile'].data.position,
+            });
+        }
         dataEl.setAttribute("shadow", "");
         rootGoldCoin.appendChild(dataEl);
         if (charModelId !== "PORT") {
@@ -56,14 +60,19 @@ function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
         dataEl.setAttribute("class", "data");
         dataEl.setAttribute("scale", "1 1 1");
         dataEl.setAttribute("rotation", "-90 0 0");
-        getBuildingLodHash(str, 2048, "auto"); // world trees
-        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh}; tile: ${terrainTile.components['terrain-tile'].data.position}`);
+        getBuildingLodHash(str, 128, "auto", terrainTile?.id ?? ""); // world trees
+        dataEl.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: ${memberMesh};`);
+        if (terrainTile) {
+            dataEl.setAttribute("globe-networked-instanced-mesh-member", {
+                tile: terrainTile.components['terrain-tile'].data.position,
+            });
+        }
         rootGoldCoin.appendChild(dataEl);
         rootGoldCoin.setAttribute("npc-faction", "nature");
         rootGoldCoin.setAttribute("npc-finder", "active: false;"); // tree
         rootGoldCoin.setAttribute("networked-building-health", "");
     } else {
-        getBuildingLodHash(str, 2000, "auto"); // unknown // TODO figure this line out
+        getBuildingLodHash(str, 2000, "auto"); // unknown
         rootGoldCoin.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; capacity: 2000; memberMesh: ${memberMesh};`);
         rootGoldCoin.setAttribute("shadow", "");
     }
@@ -103,6 +112,35 @@ function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
         rootGoldCoin.setAttribute("networked-health", "");
     }
 
+    return rootGoldCoin;
+}
+
+function addTemplateAsset(templateId, charModeId, memberMesh, shouldUseTerrainTile = false) {
+    const scene = document.querySelector("a-scene");
+
+    const items = [];
+    // if (shouldUseTerrainTile) {
+    //     const terrainTiles = Array.from(scene.querySelectorAll('[terrain-tile]')).filter(x => !!x.components['terrain-tile'].data.position);
+    //     items.push(...terrainTiles.map(terrainTile => [
+    //         addTemplateData(templateId, charModeId, memberMesh, terrainTile),
+    //         `${templateId}-${terrainTile.id}`
+    //     ]));
+    // } else {
+    // }
+    // run once
+    items.push([
+        addTemplateData(templateId, charModeId, memberMesh),
+        templateId,
+    ]);
+
+    return items;
+}
+
+function addTemplate(templateId, charModelId, memberMesh, shouldUseeTerrainTiles = false) {
+    const scene = document.querySelector("a-scene");
+
+    const items = addTemplateAsset(templateId, charModelId, memberMesh, shouldUseeTerrainTiles);
+
     const a = (() => {
         const assets = document.querySelector("a-assets");
         if (assets) {
@@ -114,169 +152,199 @@ function addTemplate(templateId, charModelId, memberMesh, terrainTile) {
         }
     })();
 
-    if (terrainTile) {
-        templateId = `${templateId}-${terrainTile.id}`;
-    }
-
-    const t = (() => {
-        const template = a.querySelector(`#${templateId}`);
-        if (template) {
-            return null;
-        } else {
-            const t1 = document.createElement("template");
-            t1.setAttribute("id", templateId);
-            return [t1];
-        }
-    })();
-
-    const componentRequiresUpdate = () => {
-        let prev = null;
-
-        return curr => {
-            if (prev === null) {
-                prev = curr;
-                return true;
-            } else if (JSON.stringify(prev) !== JSON.stringify(curr)) {
-                prev = curr;
-                return true;
+    for (const [rootGoldCoin, templateId] of items) {
+        const t = (() => {
+            const template = a.querySelector(`#${templateId}`);
+            if (template) {
+                return null;
+            } else {
+                const t1 = document.createElement("template");
+                t1.setAttribute("id", templateId);
+                return [t1];
             }
+        })();
 
-            return false;
+        const componentRequiresUpdate = () => {
+            let prev = null;
+
+            return curr => {
+                if (prev === null) {
+                    prev = curr;
+                    return true;
+                } else if (JSON.stringify(prev) !== JSON.stringify(curr)) {
+                    prev = curr;
+                    return true;
+                }
+
+                return false;
+            };
         };
-    };
 
-    if (t) {
-        t[0].content.appendChild(rootGoldCoin);
-        a.appendChild(t[0]);
+        if (t) {
+            t[0].content.appendChild(rootGoldCoin);
+            a.appendChild(t[0]);
 
-        if (charModelId === "SHIP" || charModelId === "PIRATE_SHIP") {
-            if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
-                NAF.schemas.add({
-                    template: `#${templateId}`,
-                    components: [
-                        {
-                            component: 'position',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
-                        },
-                        {
-                            component: 'rotation',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
-                        },
-                        {
-                            selector: '.data',
-                            component: 'scale',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'rotation',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'globe-networked-instanced-mesh-member',
-                            requiresNetworkUpdate: componentRequiresUpdate,
-                        },
-                    ]
-                });
-            }
-        } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED" || charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
-            if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
-                NAF.schemas.add({
-                    template: `#${templateId}`,
-                    components: [
-                        {
-                            component: 'position',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
-                        },
-                        {
-                            component: 'rotation',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
-                        },
-                        {
-                            component: 'block-nav-mesh',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'scale',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'rotation',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'globe-networked-instanced-mesh-member',
-                            requiresNetworkUpdate: componentRequiresUpdate,
-                        },
-                    ]
-                });
-            }
-        } else  if (charModelId === "TREE") {
-            if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
-                NAF.schemas.add({
-                    template: `#${templateId}`,
-                    components: [
-                        {
-                            component: 'position',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
-                        },
-                        {
-                            component: 'rotation',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
-                        },
-                        {
-                            selector: '.data',
-                            component: 'scale',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'rotation',
-                        },
-                        {
-                            selector: '.data',
-                            component: 'globe-networked-instanced-mesh-member',
-                            requiresNetworkUpdate: componentRequiresUpdate,
-                        },
-                    ]
-                });
-            }
-        } else if (charModelId === "PERSON") {
-            if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
-                NAF.schemas.add({
-                    template: `#${templateId}`,
-                    components: [
-                        {
-                            component: 'networked-globe-nav-agent',
-                        },
-                        {
-                            component: 'globe-networked-instanced-mesh-member',
-                            requiresNetworkUpdate: componentRequiresUpdate,
-                        },
-                    ]
-                });
-            }
-        } else {
-            if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
-                NAF.schemas.add({
-                    template: `#${templateId}`,
-                    components: [
-                        {
-                            component: 'position',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
-                        },
-                        {
-                            component: 'rotation',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
-                        },
-                        {
-                            component: 'scale',
-                            requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
-                        },
-                        {
-                            component: 'globe-networked-instanced-mesh-member',
-                            requiresNetworkUpdate: componentRequiresUpdate,
-                        },
-                    ]
-                });
+            if (charModelId === "SHIP" || charModelId === "PIRATE_SHIP") {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'position',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'rotation',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
+                            },
+                            {
+                                selector: '.data',
+                                component: 'scale',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'rotation',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
+            } else if (charModelId === "WIZARD_TOWER" || charModelId === "WALL" || charModelId === "BLACKSMITH" || charModelId === "APOTHECARY" || charModelId === "LUMBERJACK_SHED") {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'position',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'rotation',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
+                            },
+                            {
+                                component: 'block-nav-mesh',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'scale',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'rotation',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
+            } else if (charModelId === "HOUSE" || charModelId === "TEMPLE" || charModelId === "PORT" || charModelId.startsWith("TEEPEE")) {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'position',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'rotation',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
+                            },
+                            {
+                                component: 'block-nav-mesh',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'scale',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'rotation',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
+            } else if (charModelId === "TREE") {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'position',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'rotation',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
+                            },
+                            {
+                                selector: '.data',
+                                component: 'scale',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'rotation',
+                            },
+                            {
+                                selector: '.data',
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
+            } else if (charModelId === "PERSON") {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'networked-globe-nav-agent',
+                            },
+                            {
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
+            } else {
+                if (!NAF.schemas.hasTemplate(`#${templateId}`)) {
+                    NAF.schemas.add({
+                        template: `#${templateId}`,
+                        components: [
+                            {
+                                component: 'position',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'rotation',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.5)
+                            },
+                            {
+                                component: 'scale',
+                                requiresNetworkUpdate: NAF.utils.vectorRequiresUpdate(0.001)
+                            },
+                            {
+                                component: 'globe-networked-instanced-mesh-member',
+                                requiresNetworkUpdate: componentRequiresUpdate,
+                            },
+                        ]
+                    });
+                }
             }
         }
     }

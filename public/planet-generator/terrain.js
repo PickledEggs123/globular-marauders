@@ -261,15 +261,13 @@ AFRAME.registerComponent('tree-particles', {
         this.system = this.el.sceneEl.systems['tree-particles'];
     },
     tick: function () {
-        if (!this.addedHandlers && spawnTreesNow) {
-            this.el.addEventListener('add-tree', this.innerAddGrass);
-            this.el.addEventListener('remove-tree', this.innerRemoveGrass);
+        if (!this.addedHandlers && window.spawnTreesNow) {
             this.addedHandlers = true;
-            return
+            this.innerAddGrass();
+            return;
         }
-        if (this.addedHandlers && !spawnTreesNow) {
-            this.el.removeEventListener('add-tree', this.innerAddGrass);
-            this.el.removeEventListener('remove-tree', this.innerRemoveGrass);
+        if (this.addedHandlers && !window.spawnTreesNow) {
+            this.innerRemoveGrass();
             this.addedHandlers = false;
         }
     },
@@ -298,7 +296,7 @@ AFRAME.registerComponent('tree-particles', {
                     const model = document.createElement('a-entity');
                     model.setAttribute("class", "data");
                     model.setAttribute('rotation', '90 0 0');
-                    getBuildingLodHash(str, 2048, "auto", this.el.id); // tree mode apearantly
+                    const aId = getBuildingLodHash(str, 64, "auto", this.el.id); // tree mode apearantly
                     model.setAttribute("globe-networked-instanced-mesh-member", `meshUrl: ${str}; memberMesh: true; tile: ${terrainTilePos}`);
                     model.setAttribute('hide-from-camera', '');
                     particle.setAttribute("networked", `template: #tree-${this.el.id}-template; attachTemplateToLocal: false;`);
@@ -313,7 +311,7 @@ AFRAME.registerComponent('tree-particles', {
                     this.system.registerTree(this.el, particle);
 
                     // make data to make tree hittable
-                    particle.setAttribute("building", type.toString().toLowerCase());
+                    particle.setAttribute("building", "tree".toString().toLowerCase());
                     particle.setAttribute("npc-faction", "nature");
                     particle.setAttribute("building-health", "health: 400");
                     particle.setAttribute("building-death", "");
@@ -622,13 +620,13 @@ AFRAME.registerComponent('terrain-tile', {
         }
         {
             const className = "tree-active";
-            if (!this.el.classList.contains(className) && spawnTreesNow) {
+            if (!this.el.classList.contains(className) && window.spawnTreesNow) {
                 this.el.classList.add(className);
                 if (this.el.components['tree-particles']) {
                     this.el.emit("add-tree");
                 }
             }
-            // if (this.el.classList.contains(className) && spawnTreesNow) {
+            // if (this.el.classList.contains(className) && window.spawnTreesNow) {
             //     this.el.classList.remove(className);
             //     if (this.el.components['tree-particles']) {
             //         this.el.emit("remove-tree");

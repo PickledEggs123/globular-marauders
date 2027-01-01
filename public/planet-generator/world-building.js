@@ -448,36 +448,26 @@ function addCharacterModel(item) {
     characterModels.set(type, str);
 
     const makeTemplate = () => {
-        const getAllTerrainTileIds = Array.from(scene.systems['terrain-tile'].getTerrainTiles().keys().filter(x => !!x));
         switch (type.toLowerCase()) {
             case "tree":
             case "house":
             case "temple":
             case "port":
-                getAllTerrainTileIds.map(x => {
-                    addTemplate(`${type.toLowerCase().replace("_", "-")}-${x.id}-template`, type, false);
-                });
+                addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
                 return;
             default: {
                 if (type.toLowerCase().startsWith("teepee")) {
-                    getAllTerrainTileIds.map(x => {
-                        addTemplate(`${type.toLowerCase().replace("_", "-")}-${x.id}-template`, type, false);
-                    });
+                    addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, true);
                     return;
                 }
             }
         }
 
-        addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false);
+        addTemplate(`${type.toLowerCase().replace("_", "-")}-template`, type, false, false);
     };
 
     if (networked) {
-        const sceneEl = document.querySelector("a-scene");
-        if (sceneEl.readyState === 2) {
-            makeTemplate();
-        } else {
-            sceneEl.addEventListener("loaded", makeTemplate);
-        }
+        makeTemplate();
     }
 }
 
@@ -503,9 +493,9 @@ function placeBuildingBegin(item) {
  * Flag to activate terrain trees
  * @type {boolean}
  */
-let spawnTreesNow = false;
+window.spawnTreesNow = false;
 function spawnTrees() {
-    spawnTreesNow = true;
+    window.spawnTreesNow = true;
 }
 
 function findClosestTerrainTile (position) {
